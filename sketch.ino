@@ -19,8 +19,10 @@ v) LoggerTask (Priority 1)
     - Periodic task taht calculate the statistic and the status report every 1 seconds.
 */
 
-#define URGENT_FIRST 1
+#define URGENT_FIRST 1 //1 for urgent policy
 #define LOG_MESSAGE 1
+//to send burst messages to show differences in FIFO and Urgent policies
+#define BURST_TEST 1 //set to 0 for normal runs
 
 const int TEMPERATURE_PIN = 3;
 const int LED_PIN = 5;
@@ -43,9 +45,17 @@ const uint32_t LOGGER_WORK_PERIOD = 30000;
 const boolean SIMULATE_MODE = true;
 const uint32_t SIMULATE_ALARM_JOB = 21;
 
+const uint32_t BURST_JOB = 2; //triggers burst on t = 200ms (avoids display and logger)
+
 enum MessageType : uint8_t {
   ROUTINE = 0,
   URGENT = 1
+};
+
+struct BurstEvent { //struct for burst events
+  uint32_t offsetMs;
+  MessageType type;
+  float temperature;
 };
 
 //Messsage type structure
@@ -58,6 +68,15 @@ struct Message {
   uint32_t linkEndTime;
 
 };
+
+const BurstEvent BURST[] = {
+  { 0, ROUTINE, -20.0f },
+  { 2, ROUTINE, -20.0f },
+  { 4, URGENT,  -10.0f },
+  { 6, URGENT,  -10.0f }
+};
+
+const size_t BURST_COUNT = sizeof(BURST) / sizeof(BURST[0]);
 
 //RTOS object
 QueueHandle_t FIFOQueue;
@@ -216,9 +235,12 @@ void LinkTask(void *) {
     }
 
     currentMessage.linkStartTime = micros();
-    //10 ms transmission
-    vTaskDelay(pdMS_TO_TICKS(LINK_TRANSMISSION_DELAY) - 1);
-
+    TickType_t ticks = pdMS_TO_TICKS(LINK_TRANSMISSION_DELAY);
+    if (ticks > 1) {
+      //10 ms transmission
+      vTaskDelay((ticks) - 1);
+    }
+    
     while (micros() - currentMessage.linkStartTime < LINK_TRANSMISSION_DELAY * 1000) {
 
     }
@@ -239,6 +261,47 @@ void SensorTask(void *) {
     uint32_t release_time = systemStartTime + jobNumber * SENSOR_PERIOD * 1000;
     uint32_t start_time = micros();
 
+#if BURST_TEST
+  if (jobNumber == BURST_JOB) {
+    Message sentBurst[BURST_COUNT];
+    TickType_t burstTick = xTaskGetTickCount();
+    uint32_t prevOffsetMs = 0;
+
+    for (size_t i = 0; i < BURST_COUNT; i++) {
+        uint32_t deltaMs = BURST[i].offsetMs - prevOffsetMs;
+        if (deltaMs > 0) {
+          vTaskDelayUntil(&burstTick, pdMS_TO_TICKS(deltaMs));
+        }
+        prevOffsetMs = BURST[i].offsetMs;
+
+        //build message directly, bypassing the isUrgentAlarmSend latch
+        Message burstMsg = {};
+        burstMsg.id = ++messageId;
+        burstMsg.type = BURST[i].type;
+        burstMsg.temperature = BURST[i].temperature;
+        burstMsg.eventTime = micros();
+
+        initialTemperature = burstMsg.temperature;
+        sendMessageToLink(burstMsg);
+        sentBurst[i] = burstMsg;
+
+        // printMessage("Sensor BURST msg id = %lu, offset = %lu ms, event time = %lu, temp = %.1f, type = %s",
+        //              burstMsg.id, BURST[i].offsetMs, burstMsg.eventTime,
+        //              burstMsg.temperature, burstMsg.type == URGENT ? "URGENT" : "ROUTINE");
+      }
+
+      for (size_t i = 0; i < BURST_COUNT; i++) {
+        printMessage("Sensor BURST msg id = %lu, offset = %lu ms, event time = %lu, temp = %.1f, type = %s",
+                     sentBurst[i].id, BURST[i].offsetMs, sentBurst[i].eventTime,
+                     sentBurst[i].temperature, sentBurst[i].type == URGENT ? "URGENT" : "ROUTINE");
+      }
+
+      jobNumber++;
+      vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(SENSOR_PERIOD));
+      continue;
+    }
+#endif
+    //normal periodic sensing
     float currentTemperature = readAndConvertTemperature();
     uint32_t jobReleaseTime = jobNumber * SENSOR_PERIOD;
 
@@ -274,8 +337,8 @@ void SensorTask(void *) {
 
     uint32_t completion_time = micros();
 
-    printMessage("Sensor receive a job with id = %lu, Release time = %lu, Start Time = %lu, Completion Time = %lu , temperature of %.1f and is currently %s", 
-                  jobNumber, release_time, start_time, completion_time, currentTemperature, 
+    printMessage("Sensor receive a job with id = %lu, Event Time = %lu, Release time = %lu, Start Time = %lu, Completion Time = %lu, temperature of %.1f and is currently %s", 
+                  currentMessage.id, currentMessage.eventTime, release_time, start_time, completion_time, currentTemperature, 
                   currentMessage.type == URGENT ? "URGENT" : "ROUTINE");
     
     jobNumber++;
@@ -356,7 +419,7 @@ void setup() {
   //To set the null at highest priority first so that no other task can start before everything is ready.
   vTaskPrioritySet(NULL, 6);
 
-  Serial.begin(115200);
+  Serial.begin(921600);
   delay(200);
   pinMode(LED_PIN, OUTPUT);
   analogReadResolution(12);
