@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "author": "WIF3008 Group",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -97.3, "left": -96.2, "attrs": {} },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 99.95,
+      "left": 124.8,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -32.4,
+      "left": 186.2,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -103.2,
+      "left": 78.6,
+      "attrs": { "volume": "0.2" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "pot1:VCC", "esp:3V3.1", "red", [ "h28", "v57.9" ] ],
+    [ "pot1:SIG", "esp:3", "green", [ "v19.2", "h18.8", "v67.5" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v48", "h70.98" ] ],
+    [ "esp:5", "r1:1", "orange", [] ],
+    [ "r1:2", "led1:A", "orange", [] ],
+    [ "led1:C", "esp:GND.9", "black", [ "v38.4", "h-167.34" ] ],
+    [ "esp:6", "bz1:2", "blue", [] ],
+    [ "bz1:1", "esp:GND.10", "black", [ "v96.3" ] ]
+  ],
+  "dependencies": {}
+}
