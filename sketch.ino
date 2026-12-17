@@ -14,15 +14,19 @@ ii) LinkTask (Priority 4)
 iii) SensorTask (Priority 3) 
     - Periodic task that reads the temperature or sent Urgent message every 100 ms.
 iv) DisplayTask (Priority 2) 
-    - Periodic task that updates the remperature record every 500 ms.
-v) LoggerTask (Priority 1) 
-    - Periodic task taht calculate the statistic and the status report every 1 seconds.
+    - Periodic task that updates the temperature record every 500 ms.
+v) LoggerTask (Priority 1)
+    - Periodic task that calculate the statistic and the status report every 1 seconds.
+Measurement support (Part 2.4):
+    - SummaryTask (Priority 1) wakes once after RUN_DURATION_MS + 1100 ms, when every deadline of the run
+      has passed, and prints jobs observed, max response time and deadline misses per task.
 */
 
-#define URGENT_FIRST 1 //1 for urgent policy
+#define URGENT_FIRST 1        // 1 = Urgent-first policy, 0 = FIFO (Part 3)
 #define LOG_MESSAGE 1
-//to send burst messages to show differences in FIFO and Urgent policies
-#define BURST_TEST 1 //set to 0 for normal runs
+#define BURST_TEST 1          // 1 = send the burst at job 2 to show FIFO vs Urgent-first (Part 3), 0 = Part 2 runs
+#define STRESS_TEST 0         // 0 = normal test, 1 = stress test (only DISPLAY_WORK_PERIOD changes) (Part 2.3)
+#define RUN_DURATION_MS 10000 // no periodic job is released after this time, so every run covers the same window (Part 2.3/2.4)
 
 const int TEMPERATURE_PIN = 3;
 const int LED_PIN = 5;
@@ -30,7 +34,12 @@ const int BUZZER_PIN = 6;
 
 const float ALARM_ON_CONDITION = -15.0f;
 const float ALARM_OFF_CONDITION = -17.0f;
-const uint32_t LED_DEADLINE = 50000;
+
+//Deadlines in microseconds. They are fixed for every test and do not depend on STRESS_TEST.
+const uint32_t LED_DEADLINE = 50000;          //urgent alarm, end to end from the sensor event
+const uint32_t SENSOR_DEADLINE = 100000;      //SensorTask job: 100 ms after its release
+const uint32_t DISPLAY_DEADLINE = 500000;     //DisplayTask job: 500 ms after its release
+const uint32_t LOGGER_DEADLINE = 1000000;     //LoggerTask job: 1000 ms after its release
 
 const uint32_t SENSOR_PERIOD = 100;
 const uint32_t DISPLAY_PERIOD = 500;
@@ -38,8 +47,12 @@ const uint32_t LOGGER_PERIOD = 1000;
 const uint32_t LOGGER_WAIT_FOR_ARRIVAL_JOB = 80;
 const uint32_t LINK_TRANSMISSION_DELAY = 10;
 
-//Estimate how much processing power or CPU time of the diaply and logger task needed
-const uint32_t DISPLAY_WORK_PERIOD = 5000;
+//Estimate how much processing power or CPU time of the display and logger task needed (microseconds)
+#if STRESS_TEST
+const uint32_t DISPLAY_WORK_PERIOD = 300000;  //stress: 300 ms of computation per Display job
+#else
+const uint32_t DISPLAY_WORK_PERIOD = 5000;    //normal: 5 ms of computation per Display job
+#endif
 const uint32_t LOGGER_WORK_PERIOD = 30000;
 
 const boolean SIMULATE_MODE = true;
@@ -92,10 +105,61 @@ uint32_t iterationPerMiliSeconds = 1;
 uint32_t systemStartTime;
 TickType_t startingTick;
 
+//===================== Part 2.4: job timing measurement =====================
+//Every timestamp comes from one board clock, micros(). Release, start and finish are recorded per job:
+//  start delay = start - release, response time = finish - release, MET if response <= deadline.
+enum PeriodicTaskId : uint8_t { SENSOR_TASK = 0, DISPLAY_TASK, LOGGER_TASK, NUM_PERIODIC_TASKS };
+const char *PERIODIC_TASK_NAMES[NUM_PERIODIC_TASKS] = {"SensorTask", "DisplayTask", "LoggerTask"};
+const uint32_t PERIODIC_DEADLINE[NUM_PERIODIC_TASKS] = {SENSOR_DEADLINE, DISPLAY_DEADLINE, LOGGER_DEADLINE};
+const uint32_t PERIODIC_PERIOD_MS[NUM_PERIODIC_TASKS] = {SENSOR_PERIOD, DISPLAY_PERIOD, LOGGER_PERIOD};
+const uint32_t PERIODIC_OFFSET_MS[NUM_PERIODIC_TASKS] = {0, 0, LOGGER_WAIT_FOR_ARRIVAL_JOB};
+
+//Each task only updates its own entry, so no lock is needed.
+struct JobStats {
+  uint32_t completed;
+  uint32_t late;            //completed after its deadline
+  uint32_t maxStartDelay;
+  uint32_t maxResponse;
+};
+JobStats jobStats[NUM_PERIODIC_TASKS];
+
+struct JobTiming {
+  uint32_t startDelay;
+  uint32_t response;
+  boolean met;
+};
+
+//Message counters: "generated" is written only by SensorTask, the rest only by AlarmTask.
+struct MessageStats {
+  uint32_t urgentGenerated, urgentCompleted, urgentLate, maxUrgentResponse;
+  uint32_t routineGenerated, routineCompleted, maxRoutineResponse;
+};
+MessageStats messageStats;
+
+//Compute start delay, response time and deadline outcome of one periodic job, and update its task's counters.
+JobTiming measureJob(PeriodicTaskId task, uint32_t release, uint32_t start, uint32_t finish) {
+  JobTiming timing;
+  timing.startDelay = start - release;
+  timing.response = finish - release;
+  timing.met = timing.response <= PERIODIC_DEADLINE[task];
+
+  JobStats &stats = jobStats[task];
+  stats.completed++;
+  if (!timing.met) stats.late++;
+  if (timing.startDelay > stats.maxStartDelay) stats.maxStartDelay = timing.startDelay;
+  if (timing.response > stats.maxResponse) stats.maxResponse = timing.response;
+  return timing;
+}
+
+//True when a periodic job released at this time (ms after the start of the schedule) is inside the test window.
+boolean insideRunWindow(uint32_t releaseOffsetMs) {
+  return releaseOffsetMs < RUN_DURATION_MS;
+}
+
 
 //Print the log message
 void printMessage(const char *format, ...) {
-  char buffer_array[256];
+  char buffer_array[384];
   va_list args;
   va_start(args, format);
   vsnprintf(buffer_array, sizeof(buffer_array), format, args);
@@ -185,7 +249,19 @@ void AlarmTask(void *) {
     }
 
     uint32_t processMsgFinishTime = micros();
+    //The release of the alarm job is the event time of the message that triggers it.
     uint32_t response_time = processMsgFinishTime - message.eventTime;
+    uint32_t start_delay = processMsgStartTime - message.eventTime;
+    uint32_t queue_wait = message.linkStartTime - message.eventTime;
+
+    if (message.type == URGENT) {
+      messageStats.urgentCompleted++;
+      if (response_time > LED_DEADLINE) messageStats.urgentLate++;
+      if (response_time > messageStats.maxUrgentResponse) messageStats.maxUrgentResponse = response_time;
+    } else {
+      messageStats.routineCompleted++;
+      if (response_time > messageStats.maxRoutineResponse) messageStats.maxRoutineResponse = response_time;
+    }
 
     //Print the switch off statement after the completion time.
     if (switchedOff) {
@@ -194,15 +270,18 @@ void AlarmTask(void *) {
 
     //Fianlly we log the response tiem of the task (Completion Time - Release Tiem)
     if (message.type == URGENT) {
-      printMessage("ALARM ON with message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, completion time = %lu, and response time = %.2f ms and it %s the deadline (50 ms).",
+      printMessage("ALARM ON with message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, completion time = %lu, queue wait = %.3f ms, start delay = %.3f ms, and response time = %.3f ms and it %s the deadline (%lu ms).",
                     message.id, message.eventTime, message.linkStartTime,
-                    message.linkEndTime, processMsgStartTime, processMsgFinishTime, 
-                    response_time /1000.0, response_time <= LED_DEADLINE ? "MET" : "MISS");
+                    message.linkEndTime, processMsgStartTime, processMsgFinishTime,
+                    queue_wait / 1000.0, start_delay / 1000.0,
+                    response_time / 1000.0, response_time <= LED_DEADLINE ? "MET" : "MISS",
+                    LED_DEADLINE / 1000);
 
     } else {
-      printMessage("ALARM receive a routine message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, compeltion time = %lu, and the response time = %.2f ms.", 
+      printMessage("ALARM receive a routine message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, compeltion time = %lu, queue wait = %.3f ms, start delay = %.3f ms, and the response time = %.3f ms.",
                     message.id, message.eventTime, message.linkStartTime, message.linkEndTime,
-                    processMsgStartTime, processMsgFinishTime, response_time / 1000.0);
+                    processMsgStartTime, processMsgFinishTime,
+                    queue_wait / 1000.0, start_delay / 1000.0, response_time / 1000.0);
 
     }
   }
@@ -258,6 +337,7 @@ void SensorTask(void *) {
   boolean isUrgentAlarmSend = false;
 
   for (;;) {
+    if (!insideRunWindow(jobNumber * SENSOR_PERIOD)) break;
     uint32_t release_time = systemStartTime + jobNumber * SENSOR_PERIOD * 1000;
     uint32_t start_time = micros();
 
@@ -281,6 +361,12 @@ void SensorTask(void *) {
         burstMsg.temperature = BURST[i].temperature;
         burstMsg.eventTime = micros();
 
+        if (burstMsg.type == URGENT) {
+          messageStats.urgentGenerated++;
+        } else {
+          messageStats.routineGenerated++;
+        }
+
         initialTemperature = burstMsg.temperature;
         sendMessageToLink(burstMsg);
         sentBurst[i] = burstMsg;
@@ -290,11 +376,21 @@ void SensorTask(void *) {
         //              burstMsg.temperature, burstMsg.type == URGENT ? "URGENT" : "ROUTINE");
       }
 
+      //The burst job finishes once its last message has been queued.
+      uint32_t burst_completion_time = micros();
+      JobTiming timing = measureJob(SENSOR_TASK, release_time, start_time, burst_completion_time);
+
       for (size_t i = 0; i < BURST_COUNT; i++) {
         printMessage("Sensor BURST msg id = %lu, offset = %lu ms, event time = %lu, temp = %.1f, type = %s",
                      sentBurst[i].id, BURST[i].offsetMs, sentBurst[i].eventTime,
                      sentBurst[i].temperature, sentBurst[i].type == URGENT ? "URGENT" : "ROUTINE");
       }
+
+      printMessage("Sensor BURST job id = %lu, message ids = %lu-%lu, Release time = %lu, Start Time = %lu, Completion Time = %lu, start delay = %.3f ms, response time = %.3f ms and it %s the deadline (%lu ms).",
+                   jobNumber, sentBurst[0].id, sentBurst[BURST_COUNT - 1].id,
+                   release_time, start_time, burst_completion_time,
+                   timing.startDelay / 1000.0, timing.response / 1000.0,
+                   timing.met ? "MET" : "MISS", SENSOR_DEADLINE / 1000);
 
       jobNumber++;
       vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(SENSOR_PERIOD));
@@ -303,7 +399,6 @@ void SensorTask(void *) {
 #endif
     //normal periodic sensing
     float currentTemperature = readAndConvertTemperature();
-    uint32_t jobReleaseTime = jobNumber * SENSOR_PERIOD;
 
     //The high priority job will preempts the low priority task, 
     //The sensor may take some time to read, link task take 10 ms transmission 
@@ -333,18 +428,29 @@ void SensorTask(void *) {
       currentMessage.type = ROUTINE;
     }
 
+    if (currentMessage.type == URGENT) {
+      messageStats.urgentGenerated++;
+    } else {
+      messageStats.routineGenerated++;
+    }
+
     sendMessageToLink(currentMessage);
 
     uint32_t completion_time = micros();
+    JobTiming timing = measureJob(SENSOR_TASK, release_time, start_time, completion_time);
 
-    printMessage("Sensor receive a job with id = %lu, Event Time = %lu, Release time = %lu, Start Time = %lu, Completion Time = %lu, temperature of %.1f and is currently %s", 
-                  currentMessage.id, currentMessage.eventTime, release_time, start_time, completion_time, currentTemperature, 
-                  currentMessage.type == URGENT ? "URGENT" : "ROUTINE");
-    
+    printMessage("Sensor receive a job with id = %lu, message id = %lu, Event Time = %lu, Release time = %lu, Start Time = %lu, Completion Time = %lu, temperature of %.1f and is currently %s, start delay = %.3f ms, response time = %.3f ms and it %s the deadline (%lu ms).",
+                  jobNumber, currentMessage.id, currentMessage.eventTime, release_time, start_time, completion_time, currentTemperature,
+                  currentMessage.type == URGENT ? "URGENT" : "ROUTINE",
+                  timing.startDelay / 1000.0, timing.response / 1000.0,
+                  timing.met ? "MET" : "MISS", SENSOR_DEADLINE / 1000);
+
     jobNumber++;
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(SENSOR_PERIOD));
 
   }
+  //The test window is over: no more Sensor jobs are released.
+  vTaskDelete(NULL);
 }
 
 //Periodic task that updates the remperature record every 500 ms.
@@ -353,19 +459,25 @@ void DisplayTask(void *) {
   uint32_t jobNumber = 0;
 
   for (;;) {
+    if (!insideRunWindow(jobNumber * DISPLAY_PERIOD)) break;
     uint32_t release_time = systemStartTime + jobNumber * DISPLAY_PERIOD * 1000;
     uint32_t start_time = micros();
     performCPUWork(DISPLAY_WORK_PERIOD);
     float currentTemperature = initialTemperature;
     uint32_t completion_time = micros();
+    JobTiming timing = measureJob(DISPLAY_TASK, release_time, start_time, completion_time);
 
-    printMessage("Display task receive a message with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu, and the current temperature is %.1f.",
-                  jobNumber, release_time, start_time, completion_time, currentTemperature);
-    
+    printMessage("Display task receive a message with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu, and the current temperature is %.1f, start delay = %.3f ms, response time = %.3f ms and it %s the deadline (%lu ms).",
+                  jobNumber, release_time, start_time, completion_time, currentTemperature,
+                  timing.startDelay / 1000.0, timing.response / 1000.0,
+                  timing.met ? "MET" : "MISS", DISPLAY_DEADLINE / 1000);
+
     jobNumber++;
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(DISPLAY_PERIOD));
 
   }
+  //The test window is over: no more Display jobs are released.
+  vTaskDelete(NULL);
 }
 
 //Periodic task taht calculate the statistic and the status report every 1 seconds.
@@ -382,6 +494,7 @@ void LoggerTask(void *) {
   float averageTemperature = 0;
 
   for (;;) {
+    if (!insideRunWindow(LOGGER_WAIT_FOR_ARRIVAL_JOB + jobNumber * LOGGER_PERIOD)) break;
     uint32_t release_time = systemStartTime + (LOGGER_WAIT_FOR_ARRIVAL_JOB + jobNumber * LOGGER_PERIOD) * 1000;
     uint32_t start_time = micros();
 
@@ -402,16 +515,59 @@ void LoggerTask(void *) {
 
     performCPUWork(LOGGER_WORK_PERIOD);
     uint32_t completion_time = micros();
+    JobTiming timing = measureJob(LOGGER_TASK, release_time, start_time, completion_time);
 
-    printMessage("LOGGER receive a job with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu.",
-                  jobNumber, release_time, start_time, completion_time);
-    
+    printMessage("LOGGER receive a job with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu, start delay = %.3f ms, response time = %.3f ms and it %s the deadline (%lu ms).",
+                  jobNumber, release_time, start_time, completion_time,
+                  timing.startDelay / 1000.0, timing.response / 1000.0,
+                  timing.met ? "MET" : "MISS", LOGGER_DEADLINE / 1000);
+
     printMessage("The new value for the minimum temperature is %.1f, maximum temperature is %.1f, and the average temperature is %.1f.",
                   minTemperature, maxTemperature, averageTemperature);
-    
+
     jobNumber += 1;
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(LOGGER_PERIOD));
   }
+  //The test window is over: no more Logger jobs are released.
+  vTaskDelete(NULL);
+}
+
+//Part 2.4/2.5: wakes after every deadline of the run has passed and prints the per-workload summary.
+//It runs at the lowest priority, after all measured jobs, so it does not affect any measured timing.
+void SummaryTask(void *) {
+  TickType_t wakeTick = startingTick;
+  vTaskDelayUntil(&wakeTick, pdMS_TO_TICKS(RUN_DURATION_MS + LOGGER_DEADLINE / 1000 + 100));
+
+  printMessage("===== SUMMARY (policy = %s, burst test = %d, stress test = %d, run duration = %lu ms) =====",
+               URGENT_FIRST ? "URGENT FIRST" : "FIFO", BURST_TEST, STRESS_TEST, (uint32_t)RUN_DURATION_MS);
+  //t0: the first release of every periodic task. Release k of a task is at t0 + offset + k * period.
+  printMessage("T0: the schedule started at board time %lu us (tick %lu). Release k = T0 + offset + k * period.",
+               systemStartTime, (uint32_t)startingTick);
+
+  for (int task = 0; task < NUM_PERIODIC_TASKS; task++) {
+    const JobStats &stats = jobStats[task];
+    //Jobs are released at offset + k * period for every release time inside the run window.
+    uint32_t released = (RUN_DURATION_MS - PERIODIC_OFFSET_MS[task] + PERIODIC_PERIOD_MS[task] - 1) / PERIODIC_PERIOD_MS[task];
+    //A job that has not finished by now is still unfinished at its deadline, so it counts as a miss.
+    uint32_t unfinished = released - stats.completed;
+    printMessage("%s: jobs released = %lu, completed = %lu, late = %lu, unfinished = %lu, deadline misses = %lu, max start delay = %.3f ms, max response time = %.3f ms, deadline = %lu ms.",
+                 PERIODIC_TASK_NAMES[task], released, stats.completed, stats.late, unfinished,
+                 stats.late + unfinished, stats.maxStartDelay / 1000.0, stats.maxResponse / 1000.0,
+                 PERIODIC_DEADLINE[task] / 1000);
+  }
+
+  //Urgent messages without a completed response by now are counted as misses as well.
+  uint32_t urgentNeverCompleted = messageStats.urgentGenerated - messageStats.urgentCompleted;
+  printMessage("Urgent messages: generated = %lu, completed = %lu, late = %lu, never completed = %lu, deadline misses = %lu, max response time = %.3f ms, deadline = %lu ms.",
+               messageStats.urgentGenerated, messageStats.urgentCompleted, messageStats.urgentLate,
+               urgentNeverCompleted, messageStats.urgentLate + urgentNeverCompleted,
+               messageStats.maxUrgentResponse / 1000.0, LED_DEADLINE / 1000);
+  printMessage("Routine messages: generated = %lu, completed = %lu, max response time = %.3f ms.",
+               messageStats.routineGenerated, messageStats.routineCompleted,
+               messageStats.maxRoutineResponse / 1000.0);
+  printMessage("===== END OF RUN =====");
+
+  vTaskDelete(NULL);
 }
 
 
@@ -434,10 +590,23 @@ void setup() {
 
   measureInitialCPUTime();
 
-  Serial.printf("Program START with tick rate of % lu Hz, which is one tick for every %.3f ms, policy = %s, %lu of iteration per milliseconds, deadline = %lu.\n",
-                configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ, 
+  Serial.printf("Program START with tick rate of %lu Hz, which is one tick for every %.3f ms, policy = %s, %lu of iteration per milliseconds, deadline = %lu.\r\n",
+                (uint32_t)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ,
                 URGENT_FIRST ? "URGENT FIRST" : "FIFO",
                 iterationPerMiliSeconds, LED_DEADLINE);
+
+  //Part 2.3: every test input, so each log records how to repeat it.
+  Serial.printf("CONFIG: URGENT_FIRST = %d, BURST_TEST = %d, STRESS_TEST = %d, run duration = %lu ms, display work = %lu ms, logger work = %lu ms, sensor/display/logger periods = %lu/%lu/%lu ms, logger offset = %lu ms, link transmission = %lu ms, deadlines: urgent alarm = %lu ms, sensor = %lu ms, display = %lu ms, logger = %lu ms, serial baud = 921600.\r\n",
+                URGENT_FIRST, BURST_TEST, STRESS_TEST, (uint32_t)RUN_DURATION_MS,
+                DISPLAY_WORK_PERIOD / 1000, LOGGER_WORK_PERIOD / 1000,
+                SENSOR_PERIOD, DISPLAY_PERIOD, LOGGER_PERIOD, LOGGER_WAIT_FOR_ARRIVAL_JOB, LINK_TRANSMISSION_DELAY,
+                LED_DEADLINE / 1000, SENSOR_DEADLINE / 1000, DISPLAY_DEADLINE / 1000, LOGGER_DEADLINE / 1000);
+
+  //Part 2.4: periodic releases use FreeRTOS ticks, all measured times use micros().
+  Serial.printf("TICKS: configTICK_RATE_HZ = %lu, so 1 tick = 1000 / %lu = %.3f ms. Releases use vTaskDelayUntil with pdMS_TO_TICKS(ms): sensor %lu ticks, display %lu ticks, logger %lu ticks. Timestamps are micros() on the board clock.\r\n",
+                (uint32_t)configTICK_RATE_HZ, (uint32_t)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ,
+                (uint32_t)pdMS_TO_TICKS(SENSOR_PERIOD), (uint32_t)pdMS_TO_TICKS(DISPLAY_PERIOD),
+                (uint32_t)pdMS_TO_TICKS(LOGGER_PERIOD));
 
   TickType_t currentTick = xTaskGetTickCount();
 
@@ -449,11 +618,14 @@ void setup() {
   startingTick = xTaskGetTickCount();
   systemStartTime = micros();
 
+  //t0 (systemStartTime) is printed in the summary, not here: printing now would delay every first job.
+
   xTaskCreate(AlarmTask, "AlarmTask", 4096, NULL, 5, NULL);
   xTaskCreate(LinkTask, "LinkTask", 4096, NULL, 4, &linkHandle);
   xTaskCreate(SensorTask, "SensorTask", 4096, NULL, 3, NULL);
   xTaskCreate(DisplayTask, "DisplayTask", 4096, NULL, 2, NULL);
   xTaskCreate(LoggerTask, "LoggerTask", 4096, NULL, 1, NULL);
+  xTaskCreate(SummaryTask, "SummaryTask", 4096, NULL, 1, NULL);
 
   vTaskDelete(NULL);
 
