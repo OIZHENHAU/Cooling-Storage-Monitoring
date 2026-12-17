@@ -1,0 +1,341 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd6100,len:0x420
+load:0x403ce000,len:0x90c
+load:0x403d0000,len:0x2370
+entry 0x403ce000
+Program START with tick rate of 1000 Hz, which is one tick for every 1.000 ms, policy = URGENT FIRST, 2578 of iteration per milliseconds, deadline = 50000.
+Sensor receive a job with id = 0, Release time = 474542, Start Time = 475901, Completion Time = 476554 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 1 with event time = 476398, link start time = 476475, link end time = 486480, start time = 486569, compeltion time = 486572, and the response time = 10.17 ms.
+Display task receive a message with id = 0, Release Time = 474542, Start Time = 477467, Completion Time = 482476, and the current temperature is -35.0.
+Sensor receive a job with id = 1, Release time = 574542, Start Time = 574556, Completion Time = 574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 2 with event time = 574686, link start time = 574763, link end time = 584767, start time = 584823, compeltion time = 584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 0, Release Time = 554542, Start Time = 554556, Completion Time = 588198.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 2, Release time = 674542, Start Time = 674556, Completion Time = 674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 3 with event time = 674686, link start time = 674763, link end time = 684767, start time = 684823, compeltion time = 684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 3, Release time = 774542, Start Time = 774556, Completion Time = 774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 4 with event time = 774686, link start time = 774763, link end time = 784767, start time = 784823, compeltion time = 784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 4, Release time = 874542, Start Time = 874556, Completion Time = 874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 5 with event time = 874686, link start time = 874763, link end time = 884767, start time = 884823, compeltion time = 884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 5, Release time = 974542, Start Time = 974559, Completion Time = 974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 6 with event time = 974689, link start time = 974765, link end time = 984771, start time = 984826, compeltion time = 984830, and the response time = 10.14 ms.
+Display task receive a message with id = 1, Release Time = 974542, Start Time = 975580, Completion Time = 980588, and the current temperature is -35.0.
+Sensor receive a job with id = 6, Release time = 1074542, Start Time = 1074556, Completion Time = 1074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 7 with event time = 1074686, link start time = 1074763, link end time = 1084767, start time = 1084823, compeltion time = 1084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 7, Release time = 1174542, Start Time = 1174556, Completion Time = 1174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 8 with event time = 1174686, link start time = 1174763, link end time = 1184767, start time = 1184823, compeltion time = 1184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 8, Release time = 1274542, Start Time = 1274556, Completion Time = 1274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 9 with event time = 1274686, link start time = 1274763, link end time = 1284767, start time = 1284823, compeltion time = 1284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 9, Release time = 1374542, Start Time = 1374556, Completion Time = 1374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 10 with event time = 1374686, link start time = 1374763, link end time = 1384767, start time = 1384823, compeltion time = 1384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 10, Release time = 1474542, Start Time = 1474559, Completion Time = 1474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 11 with event time = 1474689, link start time = 1474765, link end time = 1484771, start time = 1484826, compeltion time = 1484830, and the response time = 10.14 ms.
+Display task receive a message with id = 2, Release Time = 1474542, Start Time = 1475620, Completion Time = 1480628, and the current temperature is -35.0.
+Sensor receive a job with id = 11, Release time = 1574542, Start Time = 1574556, Completion Time = 1574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 12 with event time = 1574686, link start time = 1574763, link end time = 1584767, start time = 1584823, compeltion time = 1584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 1, Release Time = 1554542, Start Time = 1554556, Completion Time = 1588296.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 12, Release time = 1674542, Start Time = 1674556, Completion Time = 1674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 13 with event time = 1674686, link start time = 1674763, link end time = 1684767, start time = 1684823, compeltion time = 1684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 13, Release time = 1774542, Start Time = 1774556, Completion Time = 1774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 14 with event time = 1774686, link start time = 1774763, link end time = 1784767, start time = 1784823, compeltion time = 1784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 14, Release time = 1874542, Start Time = 1874556, Completion Time = 1874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 15 with event time = 1874686, link start time = 1874763, link end time = 1884767, start time = 1884823, compeltion time = 1884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 15, Release time = 1974542, Start Time = 1974559, Completion Time = 1974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 16 with event time = 1974689, link start time = 1974765, link end time = 1984771, start time = 1984826, compeltion time = 1984830, and the response time = 10.14 ms.
+Display task receive a message with id = 3, Release Time = 1974542, Start Time = 1975620, Completion Time = 1980628, and the current temperature is -35.0.
+Sensor receive a job with id = 16, Release time = 2074542, Start Time = 2074556, Completion Time = 2074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 17 with event time = 2074686, link start time = 2074763, link end time = 2084767, start time = 2084823, compeltion time = 2084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 17, Release time = 2174542, Start Time = 2174556, Completion Time = 2174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 18 with event time = 2174686, link start time = 2174763, link end time = 2184767, start time = 2184823, compeltion time = 2184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 18, Release time = 2274542, Start Time = 2274556, Completion Time = 2274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 19 with event time = 2274686, link start time = 2274763, link end time = 2284767, start time = 2284823, compeltion time = 2284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 19, Release time = 2374542, Start Time = 2374556, Completion Time = 2374809 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 20 with event time = 2374686, link start time = 2374763, link end time = 2384767, start time = 2384823, compeltion time = 2384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 20, Release time = 2474542, Start Time = 2474559, Completion Time = 2474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 21 with event time = 2474689, link start time = 2474766, link end time = 2484771, start time = 2484826, compeltion time = 2484830, and the response time = 10.14 ms.
+Display task receive a message with id = 4, Release Time = 2474542, Start Time = 2475620, Completion Time = 2480628, and the current temperature is -35.0.
+Sensor receive a job with id = 21, Release time = 2574542, Start Time = 2574556, Completion Time = 2574803 , temperature of -10.0 and is currently URGENT
+ALARM ON with message id = 22 with event time = 2574686, link start time = 2574757, link end time = 2584760, start time = 2584816, completion time = 2585968, and response time = 11.28 ms and it MET the deadline (50 ms).
+LOGGER receive a job with id = 2, Release Time = 2554542, Start Time = 2554556, Completion Time = 2589451.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 22, Release time = 2674542, Start Time = 2674556, Completion Time = 2674809 , temperature of -10.0 and is currently ROUTINE
+ALARM receive a routine message id = 23 with event time = 2674686, link start time = 2674763, link end time = 2684767, start time = 2684823, compeltion time = 2684828, and the response time = 10.14 ms.
+Sensor receive a job with id = 23, Release time = 2774542, Start Time = 2774556, Completion Time = 2774809 , temperature of -10.0 and is currently ROUTINE
+ALARM receive a routine message id = 24 with event time = 2774686, link start time = 2774763, link end time = 2784767, start time = 2784823, compeltion time = 2784828, and the response time = 10.14 ms.
+Sensor receive a job with id = 24, Release time = 2874542, Start Time = 2874556, Completion Time = 2874808 , temperature of -35.0 and is currently ROUTINE
+The message with id : 25 has cuase the LED and buzzer to switch off.
+ALARM receive a routine message id = 25 with event time = 2874686, link start time = 2874763, link end time = 2884767, start time = 2884823, compeltion time = 2885253, and the response time = 10.57 ms.
+Sensor receive a job with id = 25, Release time = 2974542, Start Time = 2974559, Completion Time = 2974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 26 with event time = 2974689, link start time = 2974765, link end time = 2984771, start time = 2984826, compeltion time = 2984830, and the response time = 10.14 ms.
+Display task receive a message with id = 5, Release Time = 2974542, Start Time = 2975620, Completion Time = 2980628, and the current temperature is -35.0.
+Sensor receive a job with id = 26, Release time = 3074542, Start Time = 3074556, Completion Time = 3074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 27 with event time = 3074686, link start time = 3074763, link end time = 3084767, start time = 3084823, compeltion time = 3084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 27, Release time = 3174542, Start Time = 3174556, Completion Time = 3174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 28 with event time = 3174686, link start time = 3174763, link end time = 3184767, start time = 3184823, compeltion time = 3184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 28, Release time = 3274542, Start Time = 3274556, Completion Time = 3274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 29 with event time = 3274686, link start time = 3274763, link end time = 3284767, start time = 3284823, compeltion time = 3284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 29, Release time = 3374542, Start Time = 3374556, Completion Time = 3374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 30 with event time = 3374686, link start time = 3374763, link end time = 3384767, start time = 3384823, compeltion time = 3384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 30, Release time = 3474542, Start Time = 3474559, Completion Time = 3474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 31 with event time = 3474689, link start time = 3474765, link end time = 3484771, start time = 3484826, compeltion time = 3484830, and the response time = 10.14 ms.
+Display task receive a message with id = 6, Release Time = 3474542, Start Time = 3475620, Completion Time = 3480628, and the current temperature is -35.0.
+Sensor receive a job with id = 31, Release time = 3574542, Start Time = 3574556, Completion Time = 3574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 32 with event time = 3574686, link start time = 3574763, link end time = 3584767, start time = 3584823, compeltion time = 3584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 3, Release Time = 3554542, Start Time = 3554556, Completion Time = 3588297.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 32, Release time = 3674542, Start Time = 3674556, Completion Time = 3674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 33 with event time = 3674686, link start time = 3674763, link end time = 3684767, start time = 3684823, compeltion time = 3684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 33, Release time = 3774542, Start Time = 3774556, Completion Time = 3774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 34 with event time = 3774686, link start time = 3774763, link end time = 3784767, start time = 3784823, compeltion time = 3784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 34, Release time = 3874542, Start Time = 3874556, Completion Time = 3874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 35 with event time = 3874686, link start time = 3874763, link end time = 3884767, start time = 3884823, compeltion time = 3884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 35, Release time = 3974542, Start Time = 3974559, Completion Time = 3974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 36 with event time = 3974689, link start time = 3974765, link end time = 3984771, start time = 3984826, compeltion time = 3984830, and the response time = 10.14 ms.
+Display task receive a message with id = 7, Release Time = 3974542, Start Time = 3975620, Completion Time = 3980628, and the current temperature is -35.0.
+Sensor receive a job with id = 36, Release time = 4074542, Start Time = 4074556, Completion Time = 4074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 37 with event time = 4074686, link start time = 4074763, link end time = 4084767, start time = 4084823, compeltion time = 4084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 37, Release time = 4174542, Start Time = 4174556, Completion Time = 4174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 38 with event time = 4174686, link start time = 4174763, link end time = 4184767, start time = 4184823, compeltion time = 4184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 38, Release time = 4274542, Start Time = 4274556, Completion Time = 4274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 39 with event time = 4274686, link start time = 4274763, link end time = 4284767, start time = 4284823, compeltion time = 4284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 39, Release time = 4374542, Start Time = 4374556, Completion Time = 4374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 40 with event time = 4374686, link start time = 4374763, link end time = 4384767, start time = 4384823, compeltion time = 4384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 40, Release time = 4474542, Start Time = 4474559, Completion Time = 4474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 41 with event time = 4474689, link start time = 4474766, link end time = 4484771, start time = 4484826, compeltion time = 4484830, and the response time = 10.14 ms.
+Display task receive a message with id = 8, Release Time = 4474542, Start Time = 4475620, Completion Time = 4480628, and the current temperature is -35.0.
+Sensor receive a job with id = 41, Release time = 4574542, Start Time = 4574556, Completion Time = 4574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 42 with event time = 4574686, link start time = 4574763, link end time = 4584767, start time = 4584823, compeltion time = 4584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 4, Release Time = 4554542, Start Time = 4554556, Completion Time = 4588297.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 42, Release time = 4674542, Start Time = 4674556, Completion Time = 4674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 43 with event time = 4674686, link start time = 4674763, link end time = 4684767, start time = 4684823, compeltion time = 4684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 43, Release time = 4774542, Start Time = 4774556, Completion Time = 4774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 44 with event time = 4774686, link start time = 4774763, link end time = 4784767, start time = 4784823, compeltion time = 4784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 44, Release time = 4874542, Start Time = 4874556, Completion Time = 4874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 45 with event time = 4874686, link start time = 4874763, link end time = 4884767, start time = 4884823, compeltion time = 4884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 45, Release time = 4974542, Start Time = 4974559, Completion Time = 4974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 46 with event time = 4974689, link start time = 4974765, link end time = 4984771, start time = 4984826, compeltion time = 4984830, and the response time = 10.14 ms.
+Display task receive a message with id = 9, Release Time = 4974542, Start Time = 4975620, Completion Time = 4980628, and the current temperature is -35.0.
+Sensor receive a job with id = 46, Release time = 5074542, Start Time = 5074556, Completion Time = 5074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 47 with event time = 5074686, link start time = 5074763, link end time = 5084767, start time = 5084823, compeltion time = 5084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 47, Release time = 5174542, Start Time = 5174556, Completion Time = 5174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 48 with event time = 5174686, link start time = 5174763, link end time = 5184767, start time = 5184823, compeltion time = 5184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 48, Release time = 5274542, Start Time = 5274556, Completion Time = 5274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 49 with event time = 5274686, link start time = 5274763, link end time = 5284767, start time = 5284823, compeltion time = 5284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 49, Release time = 5374542, Start Time = 5374556, Completion Time = 5374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 50 with event time = 5374686, link start time = 5374763, link end time = 5384767, start time = 5384823, compeltion time = 5384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 50, Release time = 5474542, Start Time = 5474559, Completion Time = 5474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 51 with event time = 5474689, link start time = 5474765, link end time = 5484771, start time = 5484826, compeltion time = 5484830, and the response time = 10.14 ms.
+Display task receive a message with id = 10, Release Time = 5474542, Start Time = 5475620, Completion Time = 5480628, and the current temperature is -35.0.
+Sensor receive a job with id = 51, Release time = 5574542, Start Time = 5574556, Completion Time = 5574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 52 with event time = 5574686, link start time = 5574763, link end time = 5584767, start time = 5584823, compeltion time = 5584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 5, Release Time = 5554542, Start Time = 5554556, Completion Time = 5588296.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 52, Release time = 5674542, Start Time = 5674556, Completion Time = 5674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 53 with event time = 5674686, link start time = 5674763, link end time = 5684767, start time = 5684823, compeltion time = 5684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 53, Release time = 5774542, Start Time = 5774556, Completion Time = 5774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 54 with event time = 5774686, link start time = 5774763, link end time = 5784767, start time = 5784823, compeltion time = 5784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 54, Release time = 5874542, Start Time = 5874556, Completion Time = 5874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 55 with event time = 5874686, link start time = 5874763, link end time = 5884767, start time = 5884823, compeltion time = 5884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 55, Release time = 5974542, Start Time = 5974559, Completion Time = 5974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 56 with event time = 5974689, link start time = 5974765, link end time = 5984771, start time = 5984826, compeltion time = 5984830, and the response time = 10.14 ms.
+Display task receive a message with id = 11, Release Time = 5974542, Start Time = 5975620, Completion Time = 5980628, and the current temperature is -35.0.
+Sensor receive a job with id = 56, Release time = 6074542, Start Time = 6074556, Completion Time = 6074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 57 with event time = 6074686, link start time = 6074763, link end time = 6084767, start time = 6084823, compeltion time = 6084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 57, Release time = 6174542, Start Time = 6174556, Completion Time = 6174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 58 with event time = 6174686, link start time = 6174763, link end time = 6184767, start time = 6184823, compeltion time = 6184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 58, Release time = 6274542, Start Time = 6274556, Completion Time = 6274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 59 with event time = 6274686, link start time = 6274763, link end time = 6284767, start time = 6284823, compeltion time = 6284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 59, Release time = 6374542, Start Time = 6374556, Completion Time = 6374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 60 with event time = 6374686, link start time = 6374763, link end time = 6384767, start time = 6384823, compeltion time = 6384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 60, Release time = 6474542, Start Time = 6474559, Completion Time = 6474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 61 with event time = 6474689, link start time = 6474766, link end time = 6484771, start time = 6484826, compeltion time = 6484830, and the response time = 10.14 ms.
+Display task receive a message with id = 12, Release Time = 6474542, Start Time = 6475620, Completion Time = 6480628, and the current temperature is -35.0.
+Sensor receive a job with id = 61, Release time = 6574542, Start Time = 6574556, Completion Time = 6574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 62 with event time = 6574686, link start time = 6574763, link end time = 6584767, start time = 6584823, compeltion time = 6584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 6, Release Time = 6554542, Start Time = 6554556, Completion Time = 6588297.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 62, Release time = 6674542, Start Time = 6674556, Completion Time = 6674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 63 with event time = 6674686, link start time = 6674763, link end time = 6684767, start time = 6684823, compeltion time = 6684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 63, Release time = 6774542, Start Time = 6774556, Completion Time = 6774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 64 with event time = 6774686, link start time = 6774763, link end time = 6784767, start time = 6784823, compeltion time = 6784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 64, Release time = 6874542, Start Time = 6874556, Completion Time = 6874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 65 with event time = 6874686, link start time = 6874763, link end time = 6884767, start time = 6884823, compeltion time = 6884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 65, Release time = 6974542, Start Time = 6974559, Completion Time = 6974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 66 with event time = 6974689, link start time = 6974765, link end time = 6984771, start time = 6984826, compeltion time = 6984830, and the response time = 10.14 ms.
+Display task receive a message with id = 13, Release Time = 6974542, Start Time = 6975620, Completion Time = 6980628, and the current temperature is -35.0.
+Sensor receive a job with id = 66, Release time = 7074542, Start Time = 7074556, Completion Time = 7074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 67 with event time = 7074686, link start time = 7074763, link end time = 7084767, start time = 7084823, compeltion time = 7084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 67, Release time = 7174542, Start Time = 7174556, Completion Time = 7174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 68 with event time = 7174686, link start time = 7174763, link end time = 7184767, start time = 7184823, compeltion time = 7184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 68, Release time = 7274542, Start Time = 7274556, Completion Time = 7274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 69 with event time = 7274686, link start time = 7274763, link end time = 7284767, start time = 7284823, compeltion time = 7284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 69, Release time = 7374542, Start Time = 7374556, Completion Time = 7374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 70 with event time = 7374686, link start time = 7374763, link end time = 7384767, start time = 7384823, compeltion time = 7384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 70, Release time = 7474542, Start Time = 7474559, Completion Time = 7474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 71 with event time = 7474689, link start time = 7474765, link end time = 7484771, start time = 7484826, compeltion time = 7484830, and the response time = 10.14 ms.
+Display task receive a message with id = 14, Release Time = 7474542, Start Time = 7475620, Completion Time = 7480628, and the current temperature is -35.0.
+Sensor receive a job with id = 71, Release time = 7574542, Start Time = 7574556, Completion Time = 7574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 72 with event time = 7574686, link start time = 7574763, link end time = 7584767, start time = 7584823, compeltion time = 7584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 7, Release Time = 7554542, Start Time = 7554556, Completion Time = 7588297.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 72, Release time = 7674542, Start Time = 7674556, Completion Time = 7674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 73 with event time = 7674686, link start time = 7674763, link end time = 7684767, start time = 7684823, compeltion time = 7684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 73, Release time = 7774542, Start Time = 7774556, Completion Time = 7774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 74 with event time = 7774686, link start time = 7774763, link end time = 7784767, start time = 7784823, compeltion time = 7784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 74, Release time = 7874542, Start Time = 7874556, Completion Time = 7874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 75 with event time = 7874686, link start time = 7874763, link end time = 7884767, start time = 7884823, compeltion time = 7884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 75, Release time = 7974542, Start Time = 7974559, Completion Time = 7974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 76 with event time = 7974689, link start time = 7974765, link end time = 7984771, start time = 7984826, compeltion time = 7984830, and the response time = 10.14 ms.
+Display task receive a message with id = 15, Release Time = 7974542, Start Time = 7975620, Completion Time = 7980628, and the current temperature is -35.0.
+Sensor receive a job with id = 76, Release time = 8074542, Start Time = 8074556, Completion Time = 8074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 77 with event time = 8074686, link start time = 8074763, link end time = 8084767, start time = 8084823, compeltion time = 8084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 77, Release time = 8174542, Start Time = 8174556, Completion Time = 8174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 78 with event time = 8174686, link start time = 8174763, link end time = 8184767, start time = 8184823, compeltion time = 8184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 78, Release time = 8274542, Start Time = 8274556, Completion Time = 8274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 79 with event time = 8274686, link start time = 8274763, link end time = 8284767, start time = 8284823, compeltion time = 8284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 79, Release time = 8374542, Start Time = 8374556, Completion Time = 8374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 80 with event time = 8374686, link start time = 8374763, link end time = 8384767, start time = 8384823, compeltion time = 8384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 80, Release time = 8474542, Start Time = 8474559, Completion Time = 8474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 81 with event time = 8474689, link start time = 8474766, link end time = 8484771, start time = 8484826, compeltion time = 8484830, and the response time = 10.14 ms.
+Display task receive a message with id = 16, Release Time = 8474542, Start Time = 8475620, Completion Time = 8480628, and the current temperature is -35.0.
+Sensor receive a job with id = 81, Release time = 8574542, Start Time = 8574556, Completion Time = 8574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 82 with event time = 8574686, link start time = 8574763, link end time = 8584767, start time = 8584823, compeltion time = 8584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 8, Release Time = 8554542, Start Time = 8554556, Completion Time = 8588297.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 82, Release time = 8674542, Start Time = 8674556, Completion Time = 8674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 83 with event time = 8674686, link start time = 8674763, link end time = 8684767, start time = 8684823, compeltion time = 8684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 83, Release time = 8774542, Start Time = 8774556, Completion Time = 8774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 84 with event time = 8774686, link start time = 8774763, link end time = 8784767, start time = 8784823, compeltion time = 8784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 84, Release time = 8874542, Start Time = 8874556, Completion Time = 8874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 85 with event time = 8874686, link start time = 8874763, link end time = 8884767, start time = 8884823, compeltion time = 8884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 85, Release time = 8974542, Start Time = 8974559, Completion Time = 8974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 86 with event time = 8974689, link start time = 8974765, link end time = 8984771, start time = 8984826, compeltion time = 8984830, and the response time = 10.14 ms.
+Display task receive a message with id = 17, Release Time = 8974542, Start Time = 8975620, Completion Time = 8980628, and the current temperature is -35.0.
+Sensor receive a job with id = 86, Release time = 9074542, Start Time = 9074556, Completion Time = 9074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 87 with event time = 9074686, link start time = 9074763, link end time = 9084767, start time = 9084823, compeltion time = 9084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 87, Release time = 9174542, Start Time = 9174556, Completion Time = 9174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 88 with event time = 9174686, link start time = 9174763, link end time = 9184767, start time = 9184823, compeltion time = 9184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 88, Release time = 9274542, Start Time = 9274556, Completion Time = 9274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 89 with event time = 9274686, link start time = 9274763, link end time = 9284767, start time = 9284823, compeltion time = 9284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 89, Release time = 9374542, Start Time = 9374556, Completion Time = 9374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 90 with event time = 9374686, link start time = 9374763, link end time = 9384767, start time = 9384823, compeltion time = 9384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 90, Release time = 9474542, Start Time = 9474559, Completion Time = 9474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 91 with event time = 9474689, link start time = 9474765, link end time = 9484771, start time = 9484826, compeltion time = 9484830, and the response time = 10.14 ms.
+Display task receive a message with id = 18, Release Time = 9474542, Start Time = 9475620, Completion Time = 9480628, and the current temperature is -35.0.
+Sensor receive a job with id = 91, Release time = 9574542, Start Time = 9574556, Completion Time = 9574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 92 with event time = 9574686, link start time = 9574763, link end time = 9584767, start time = 9584823, compeltion time = 9584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 9, Release Time = 9554542, Start Time = 9554556, Completion Time = 9588296.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 92, Release time = 9674542, Start Time = 9674556, Completion Time = 9674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 93 with event time = 9674686, link start time = 9674763, link end time = 9684767, start time = 9684823, compeltion time = 9684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 93, Release time = 9774542, Start Time = 9774556, Completion Time = 9774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 94 with event time = 9774686, link start time = 9774763, link end time = 9784767, start time = 9784823, compeltion time = 9784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 94, Release time = 9874542, Start Time = 9874556, Completion Time = 9874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 95 with event time = 9874686, link start time = 9874763, link end time = 9884767, start time = 9884823, compeltion time = 9884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 95, Release time = 9974542, Start Time = 9974559, Completion Time = 9974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 96 with event time = 9974689, link start time = 9974765, link end time = 9984771, start time = 9984826, compeltion time = 9984830, and the response time = 10.14 ms.
+Display task receive a message with id = 19, Release Time = 9974542, Start Time = 9975620, Completion Time = 9980628, and the current temperature is -35.0.
+Sensor receive a job with id = 96, Release time = 10074542, Start Time = 10074556, Completion Time = 10074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 97 with event time = 10074686, link start time = 10074763, link end time = 10084767, start time = 10084823, compeltion time = 10084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 97, Release time = 10174542, Start Time = 10174556, Completion Time = 10174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 98 with event time = 10174686, link start time = 10174763, link end time = 10184767, start time = 10184823, compeltion time = 10184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 98, Release time = 10274542, Start Time = 10274556, Completion Time = 10274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 99 with event time = 10274686, link start time = 10274763, link end time = 10284767, start time = 10284823, compeltion time = 10284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 99, Release time = 10374542, Start Time = 10374556, Completion Time = 10374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 100 with event time = 10374686, link start time = 10374763, link end time = 10384767, start time = 10384823, compeltion time = 10384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 100, Release time = 10474542, Start Time = 10474559, Completion Time = 10474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 101 with event time = 10474689, link start time = 10474766, link end time = 10484771, start time = 10484826, compeltion time = 10484830, and the response time = 10.14 ms.
+Display task receive a message with id = 20, Release Time = 10474542, Start Time = 10475650, Completion Time = 10480658, and the current temperature is -35.0.
+Sensor receive a job with id = 101, Release time = 10574542, Start Time = 10574556, Completion Time = 10574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 102 with event time = 10574686, link start time = 10574763, link end time = 10584767, start time = 10584823, compeltion time = 10584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 10, Release Time = 10554542, Start Time = 10554556, Completion Time = 10588372.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 102, Release time = 10674542, Start Time = 10674556, Completion Time = 10674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 103 with event time = 10674686, link start time = 10674763, link end time = 10684767, start time = 10684823, compeltion time = 10684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 103, Release time = 10774542, Start Time = 10774556, Completion Time = 10774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 104 with event time = 10774686, link start time = 10774763, link end time = 10784767, start time = 10784823, compeltion time = 10784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 104, Release time = 10874542, Start Time = 10874556, Completion Time = 10874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 105 with event time = 10874686, link start time = 10874763, link end time = 10884767, start time = 10884823, compeltion time = 10884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 105, Release time = 10974542, Start Time = 10974559, Completion Time = 10974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 106 with event time = 10974689, link start time = 10974765, link end time = 10984771, start time = 10984826, compeltion time = 10984830, and the response time = 10.14 ms.
+Display task receive a message with id = 21, Release Time = 10974542, Start Time = 10975650, Completion Time = 10980658, and the current temperature is -35.0.
+Sensor receive a job with id = 106, Release time = 11074542, Start Time = 11074556, Completion Time = 11074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 107 with event time = 11074686, link start time = 11074763, link end time = 11084767, start time = 11084823, compeltion time = 11084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 107, Release time = 11174542, Start Time = 11174556, Completion Time = 11174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 108 with event time = 11174686, link start time = 11174763, link end time = 11184767, start time = 11184823, compeltion time = 11184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 108, Release time = 11274542, Start Time = 11274556, Completion Time = 11274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 109 with event time = 11274686, link start time = 11274763, link end time = 11284767, start time = 11284823, compeltion time = 11284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 109, Release time = 11374542, Start Time = 11374556, Completion Time = 11374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 110 with event time = 11374686, link start time = 11374763, link end time = 11384767, start time = 11384823, compeltion time = 11384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 110, Release time = 11474542, Start Time = 11474559, Completion Time = 11474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 111 with event time = 11474689, link start time = 11474765, link end time = 11484771, start time = 11484826, compeltion time = 11484830, and the response time = 10.14 ms.
+Display task receive a message with id = 22, Release Time = 11474542, Start Time = 11475650, Completion Time = 11480658, and the current temperature is -35.0.
+Sensor receive a job with id = 111, Release time = 11574542, Start Time = 11574556, Completion Time = 11574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 112 with event time = 11574686, link start time = 11574763, link end time = 11584767, start time = 11584823, compeltion time = 11584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 11, Release Time = 11554542, Start Time = 11554556, Completion Time = 11588372.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 112, Release time = 11674542, Start Time = 11674556, Completion Time = 11674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 113 with event time = 11674686, link start time = 11674763, link end time = 11684767, start time = 11684823, compeltion time = 11684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 113, Release time = 11774542, Start Time = 11774556, Completion Time = 11774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 114 with event time = 11774686, link start time = 11774763, link end time = 11784767, start time = 11784823, compeltion time = 11784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 114, Release time = 11874542, Start Time = 11874556, Completion Time = 11874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 115 with event time = 11874686, link start time = 11874763, link end time = 11884767, start time = 11884823, compeltion time = 11884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 115, Release time = 11974542, Start Time = 11974559, Completion Time = 11974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 116 with event time = 11974689, link start time = 11974765, link end time = 11984771, start time = 11984826, compeltion time = 11984830, and the response time = 10.14 ms.
+Display task receive a message with id = 23, Release Time = 11974542, Start Time = 11975650, Completion Time = 11980658, and the current temperature is -35.0.
+Sensor receive a job with id = 116, Release time = 12074542, Start Time = 12074556, Completion Time = 12074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 117 with event time = 12074686, link start time = 12074763, link end time = 12084767, start time = 12084823, compeltion time = 12084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 117, Release time = 12174542, Start Time = 12174556, Completion Time = 12174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 118 with event time = 12174686, link start time = 12174763, link end time = 12184767, start time = 12184823, compeltion time = 12184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 118, Release time = 12274542, Start Time = 12274556, Completion Time = 12274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 119 with event time = 12274686, link start time = 12274763, link end time = 12284767, start time = 12284823, compeltion time = 12284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 119, Release time = 12374542, Start Time = 12374556, Completion Time = 12374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 120 with event time = 12374686, link start time = 12374763, link end time = 12384767, start time = 12384823, compeltion time = 12384827, and the response time = 10.14 ms.
+Sensor receive a job with id = 120, Release time = 12474542, Start Time = 12474559, Completion Time = 12474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 121 with event time = 12474689, link start time = 12474766, link end time = 12484771, start time = 12484826, compeltion time = 12484830, and the response time = 10.14 ms.
+Display task receive a message with id = 24, Release Time = 12474542, Start Time = 12475650, Completion Time = 12480658, and the current temperature is -35.0.
+Sensor receive a job with id = 121, Release time = 12574542, Start Time = 12574556, Completion Time = 12574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 122 with event time = 12574686, link start time = 12574763, link end time = 12584767, start time = 12584823, compeltion time = 12584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 12, Release Time = 12554542, Start Time = 12554556, Completion Time = 12588372.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 122, Release time = 12674542, Start Time = 12674556, Completion Time = 12674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 123 with event time = 12674686, link start time = 12674763, link end time = 12684767, start time = 12684823, compeltion time = 12684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 123, Release time = 12774542, Start Time = 12774556, Completion Time = 12774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 124 with event time = 12774686, link start time = 12774763, link end time = 12784767, start time = 12784823, compeltion time = 12784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 124, Release time = 12874542, Start Time = 12874556, Completion Time = 12874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 125 with event time = 12874686, link start time = 12874763, link end time = 12884767, start time = 12884823, compeltion time = 12884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 125, Release time = 12974542, Start Time = 12974559, Completion Time = 12974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 126 with event time = 12974689, link start time = 12974765, link end time = 12984771, start time = 12984826, compeltion time = 12984830, and the response time = 10.14 ms.
+Display task receive a message with id = 25, Release Time = 12974542, Start Time = 12975650, Completion Time = 12980658, and the current temperature is -35.0.
+Sensor receive a job with id = 126, Release time = 13074542, Start Time = 13074556, Completion Time = 13074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 127 with event time = 13074686, link start time = 13074763, link end time = 13084767, start time = 13084823, compeltion time = 13084826, and the response time = 10.14 ms.
+Sensor receive a job with id = 127, Release time = 13174542, Start Time = 13174556, Completion Time = 13174808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 128 with event time = 13174686, link start time = 13174763, link end time = 13184767, start time = 13184823, compeltion time = 13184826, and the response time = 10.14 ms.
+Sensor receive a job with id = 128, Release time = 13274542, Start Time = 13274556, Completion Time = 13274808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 129 with event time = 13274686, link start time = 13274763, link end time = 13284767, start time = 13284823, compeltion time = 13284826, and the response time = 10.14 ms.
+Sensor receive a job with id = 129, Release time = 13374542, Start Time = 13374556, Completion Time = 13374808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 130 with event time = 13374686, link start time = 13374763, link end time = 13384767, start time = 13384823, compeltion time = 13384826, and the response time = 10.14 ms.
+Sensor receive a job with id = 130, Release time = 13474542, Start Time = 13474559, Completion Time = 13474811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 131 with event time = 13474689, link start time = 13474765, link end time = 13484771, start time = 13484826, compeltion time = 13484830, and the response time = 10.14 ms.
+Display task receive a message with id = 26, Release Time = 13474542, Start Time = 13475650, Completion Time = 13480658, and the current temperature is -35.0.
+Sensor receive a job with id = 131, Release time = 13574542, Start Time = 13574556, Completion Time = 13574808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 132 with event time = 13574686, link start time = 13574763, link end time = 13584767, start time = 13584823, compeltion time = 13584826, and the response time = 10.14 ms.
+LOGGER receive a job with id = 13, Release Time = 13554542, Start Time = 13554556, Completion Time = 13588372.
+The new value for the minimum temperature is -35.0, maximum temperature is -35.0, and the average temperature is -35.0.
+Sensor receive a job with id = 132, Release time = 13674542, Start Time = 13674556, Completion Time = 13674808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 133 with event time = 13674686, link start time = 13674763, link end time = 13684767, start time = 13684823, compeltion time = 13684826, and the response time = 10.14 ms.
+Sensor receive a job with id = 133, Release time = 13774542, Start Time = 13774556, Completion Time = 13774808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 134 with event time = 13774686, link start time = 13774763, link end time = 13784767, start time = 13784823, compeltion time = 13784826, and the response time = 10.14 ms.
+Sensor receive a job with id = 134, Release time = 13874542, Start Time = 13874556, Completion Time = 13874808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 135 with event time = 13874686, link start time = 13874763, link end time = 13884767, start time = 13884823, compeltion time = 13884826, and the response time = 10.14 ms.
+Sensor receive a job with id = 135, Release time = 13974542, Start Time = 13974559, Completion Time = 13974811 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 136 with event time = 13974689, link start time = 13974765, link end time = 13984771, start time = 13984826, compeltion time = 13984830, and the response time = 10.14 ms.
+Display task receive a message with id = 27, Release Time = 13974542, Start Time = 13975650, Completion Time = 13980658, and the current temperature is -35.0.
+Sensor receive a job with id = 136, Release time = 14074542, Start Time = 14074556, Completion Time = 14074808 , temperature of -35.0 and is currently ROUTINE
+ALARM receive a routine message id = 137 with event time = 14074686, link start time = 14074763, link end time = 14084767, start time = 14084823, compeltion time = 14084826, and the response time = 10.14 ms.
