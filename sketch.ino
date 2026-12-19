@@ -151,6 +151,9 @@ const BurstEvent BURST[] = {
   { 6, URGENT, -10.0f }
 };
 
+/**
+ * The number of events in the burst.
+ */
 const size_t BURST_COUNT = sizeof(BURST) / sizeof(BURST[0]);
 
 /**
