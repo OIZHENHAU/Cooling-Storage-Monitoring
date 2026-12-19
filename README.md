@@ -47,7 +47,7 @@ Each switch is the number at the end of its line. It is either `1` (on) or `0` (
 | Switch | When it is `1` | When it is `0` |
 | --- | --- | --- |
 | `URGENT_FIRST` | Urgent alarm messages jump ahead of normal messages | Messages are sent in the order they arrive |
-| `BURST_TEST` | The program sends 4 messages at once, so they have to wait in line | Messages arrive one at a time, every 100 ms |
+| `BURST_TEST` | The program sends 4 messages at once, so they have to wait in line. This test is used to compare FIFO and Urgent-first policy for Part 3 | Messages arrive one at a time, every 100 ms |
 | `STRESS_TEST` | A background task is made much busier (300 ms of work instead of 5 ms) | The background task does its normal amount of work |
 
 ### What to set for each of the test
