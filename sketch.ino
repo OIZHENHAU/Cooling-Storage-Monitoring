@@ -25,9 +25,9 @@
 /**
  * Test settings. Only change these between runs.
  * URGENT_FIRST : 1 = Urgent-first policy, 0 = FIFO policy (Part 3).
- * BURST_TEST : 1 = send the Routine, Routine, Urgent, Urgent burst at Sensor job 2 (Part 3).
- * STRESS_TEST : 0 = normal test, 1 = stress test (Part 2.3).
- * RUN_DURATION_MS : how long the test runs. No new periodic job starts after this time (Part 2.3).
+ * BURST_TEST : 1 = Send the Routine, Routine, Urgent, Urgent burst at Sensor job 2 (Part 3).
+ * STRESS_TEST : 0 = Normal test, 1 = Stress test (Part 2.3).
+ * RUN_DURATION_MS : How long the test runs. No new periodic job starts after this time (Part 2.3).
  */
 #define URGENT_FIRST 1
 #define BURST_TEST 1
@@ -93,7 +93,6 @@ const uint32_t SIMULATE_ALARM_JOB = 21;
 
 /**
  * The burst happens at Sensor job 2, which is 200 ms into the run.
- * This time is chosen so it does not overlap with the Display and Logger jobs.
  */
 const uint32_t BURST_JOB = 2;
 
