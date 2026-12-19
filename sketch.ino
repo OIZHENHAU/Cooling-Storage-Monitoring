@@ -353,7 +353,7 @@ void sendMessageToLink(const Message message) {
  * Waits for a message from the link.
  * An urgent message turns the LED and buzzer on.
  * A message with clearAlarm turns them off.
- * Then it records the response time (finish time minus event time) and logs a MSG line.
+ * Then it records the response time (finish time - event time) and logs a Message line.
  */
 void AlarmTask(void *) {
   for (;;) {
@@ -379,16 +379,18 @@ void AlarmTask(void *) {
     uint32_t processMsgFinishTime = nowUs();
     uint32_t response_time = processMsgFinishTime - message.eventTime;
 
-    //Log the response time: finish time minus event time.
+    //Log the response time: finish time - event time.
     if (message.type == URGENT) {
       bool met = response_time <= URGENT_ALARM_DEADLINE_US;
       urgentReceived++;
+
       if (!met) {
         urgentLate++;
       }
       
       if (response_time > maxUrgentResponseUs) {
         maxUrgentResponseUs = response_time;
+
       }
 
       printMessage("MSG,%lu,URGENT,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%lu,%s,%s",
@@ -402,6 +404,7 @@ void AlarmTask(void *) {
 
       if (response_time > maxRoutineResponseUs) {
         maxRoutineResponseUs = response_time;
+
       }
 
       printMessage("MSG,%lu,ROUTINE,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,-,-,%s",
@@ -535,11 +538,13 @@ void SensorTask(void *) {
     currentMessage.jobId = jobNumber;
     currentMessage.temperature = currentTemperature;
 
+    //The frst reading above -15'C sends an UrGENT message.
     if (!isUrgentAlarmSend && currentTemperature > ALARM_ON_CONDITION) {
       isUrgentAlarmSend = true;
       currentMessage.type = URGENT;
 
     } else {
+      // WHen the room is cold again, send a message that clears the alarm.
       if (isUrgentAlarmSend && currentTemperature < ALARM_OFF_CONDITION) {
         isUrgentAlarmSend = false;
         currentMessage.clearAlarm = true;
@@ -641,7 +646,9 @@ void LoggerTask(void *) {
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(LOGGER_PERIOD));
 
   }
+
   vTaskDelete(NULL);
+
 }
 
 /**
@@ -664,7 +671,7 @@ void PrintTask(void *) {
  */
 void printSummaryRow(const char *name, const JobStats &stats, uint32_t offsetMs, uint32_t periodMs) {
   uint32_t released = (RUN_DURATION_MS - offsetMs + periodMs - 1) / periodMs;
-  //still unfinished at its deadline -> a miss
+  //still unfinished at its deadline -> a MISS
   uint32_t unfinished = released - stats.completed;
 
   printMessage("SUMMARY,%s,released=%lu,completed=%lu,late=%lu,unfinished=%lu,misses=%lu,max_start_delay_ms=%.3f,max_response_ms=%.3f",
@@ -688,6 +695,7 @@ void SummaryTask(void *) {
                URGENT_FIRST ? "URGENT_FIRST" : "FIFO", BURST_TEST, STRESS_TEST,
                (unsigned long)(DISPLAY_WORK_PERIOD / 1000), (unsigned long)RUN_DURATION_MS,
                (unsigned long)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ);
+
   printSummaryRow("SENSOR", sensorStats, 0, SENSOR_PERIOD);
   printSummaryRow("DISPLAY", displayStats, 0, DISPLAY_PERIOD);
   printSummaryRow("LOGGER", loggerStats, LOGGER_WAIT_FOR_ARRIVAL_JOB, LOGGER_PERIOD);
@@ -698,6 +706,7 @@ void SummaryTask(void *) {
                (unsigned long)urgentSent, (unsigned long)urgentReceived, (unsigned long)urgentLate,
                (unsigned long)urgentNever, (unsigned long)(urgentLate + urgentNever),
                maxUrgentResponseUs / 1000.0, (unsigned long)(URGENT_ALARM_DEADLINE_US / 1000));
+
   printMessage("SUMMARY,ROUTINE,sent=%lu,received=%lu,max_response_ms=%.3f",
                (unsigned long)routineSent, (unsigned long)routineReceived, maxRoutineResponseUs / 1000.0);
   printMessage("SUMMARY,DROPPED,messages=%lu,log_lines=%lu", (unsigned long)droppedMessages, (unsigned long)droppedLogLines);
@@ -736,6 +745,7 @@ void setup() {
                 URGENT_FIRST ? "URGENT FIRST" : "FIFO", BURST_TEST, STRESS_TEST,
                 (unsigned long)RUN_DURATION_MS, (unsigned long)iterationPerMiliSeconds,
                 (unsigned long)(URGENT_ALARM_DEADLINE_US / 1000));
+  
   Serial.println("JOB,task,job_id,release_ms,start_ms,finish_ms,start_delay_ms,response_ms,deadline_ms,result");
   Serial.println("MSG,msg_id,class,job_id,event_ms,link_start_ms,link_end_ms,rx_start_ms,rx_finish_ms,response_ms,deadline_ms,result,action");
   Serial.flush();
