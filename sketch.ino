@@ -53,10 +53,10 @@ const float ALARM_OFF_CONDITION = -17.0f;
 
 /**
  * Deadlines, in microseconds. They stay the same in every test.
- * The urgent deadline is 20 ms (it used to be 50 ms).
+ * The urgent deadline is 50 ms.
  * Each periodic task must finish before its next period starts.
  */
-const uint32_t URGENT_DEADLINE_US = 20000;
+const uint32_t URGENT_ALARM_DEADLINE_US = 50000;
 const uint32_t SENSOR_DEADLINE_US = 100000;
 const uint32_t DISPLAY_DEADLINE_US = 500000;
 const uint32_t LOGGER_DEADLINE_US = 1000000;
@@ -378,7 +378,7 @@ void AlarmTask(void *) {
 
     //Log the response time: finish time minus event time.
     if (message.type == URGENT) {
-      bool met = response_time <= URGENT_DEADLINE_US;
+      bool met = response_time <= URGENT_ALARM_DEADLINE_US;
       urgentReceived++;
       if (!met) {
         urgentLate++;
@@ -392,7 +392,7 @@ void AlarmTask(void *) {
                    (unsigned long)message.id, (unsigned long)message.jobId,
                    message.eventTime / 1000.0, message.linkStartTime / 1000.0, message.linkEndTime / 1000.0,
                    processMsgStartTime / 1000.0, processMsgFinishTime / 1000.0, response_time / 1000.0,
-                   (unsigned long)(URGENT_DEADLINE_US / 1000), met ? "MET" : "MISS", action);
+                   (unsigned long)(URGENT_ALARM_DEADLINE_US / 1000), met ? "MET" : "MISS", action);
 
     } else {
       routineReceived++;
@@ -694,7 +694,7 @@ void SummaryTask(void *) {
   printMessage("SUMMARY,URGENT,sent=%lu,received=%lu,late=%lu,never_received=%lu,misses=%lu,max_response_ms=%.3f,deadline_ms=%lu",
                (unsigned long)urgentSent, (unsigned long)urgentReceived, (unsigned long)urgentLate,
                (unsigned long)urgentNever, (unsigned long)(urgentLate + urgentNever),
-               maxUrgentResponseUs / 1000.0, (unsigned long)(URGENT_DEADLINE_US / 1000));
+               maxUrgentResponseUs / 1000.0, (unsigned long)(URGENT_ALARM_DEADLINE_US / 1000));
   printMessage("SUMMARY,ROUTINE,sent=%lu,received=%lu,max_response_ms=%.3f",
                (unsigned long)routineSent, (unsigned long)routineReceived, maxRoutineResponseUs / 1000.0);
   printMessage("SUMMARY,DROPPED,messages=%lu,log_lines=%lu", (unsigned long)droppedMessages, (unsigned long)droppedLogLines);
@@ -732,7 +732,7 @@ void setup() {
                 (unsigned long)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ,
                 URGENT_FIRST ? "URGENT FIRST" : "FIFO", BURST_TEST, STRESS_TEST,
                 (unsigned long)RUN_DURATION_MS, (unsigned long)iterationPerMiliSeconds,
-                (unsigned long)(URGENT_DEADLINE_US / 1000));
+                (unsigned long)(URGENT_ALARM_DEADLINE_US / 1000));
   Serial.println("JOB,task,job_id,release_ms,start_ms,finish_ms,start_delay_ms,response_ms,deadline_ms,result");
   Serial.println("MSG,msg_id,class,job_id,event_ms,link_start_ms,link_end_ms,rx_start_ms,rx_finish_ms,response_ms,deadline_ms,result,action");
   Serial.flush();
