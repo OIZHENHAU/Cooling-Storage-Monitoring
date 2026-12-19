@@ -4,101 +4,258 @@
 #include <freertos/task.h>
 #include <stdarg.h>
 
-/*
-WIF3008 Group Project Team 08 - Cold Storage Monitoring
-Task with Priority Level:
-i) AlarmTask (Priority 5) 
-    - Event-Driven task which switch the LED and buzzer ON/OFF. Logs response time
-ii) LinkTask (Priority 4) 
-    - Event-Driven task which picks the next messages with 10 ms transmission.
-iii) SensorTask (Priority 3) 
-    - Periodic task that reads the temperature or sent Urgent message every 100 ms.
-iv) DisplayTask (Priority 2) 
-    - Periodic task that updates the remperature record every 500 ms.
-v) LoggerTask (Priority 1) 
-    - Periodic task taht calculate the statistic and the status report every 1 seconds.
-*/
+/**
+ * WIF3008 Group Project Team 08 - Cold Storage Monitoring
+ *
+ * Tasks and their priority (a higher number runs first):
+ * i) AlarmTask (priority 6)
+ * - Event-driven. Turns the LED and buzzer on or off and records the response time.
+ * ii) LinkTask (priority 5)
+ * - Event-driven. Picks the next message and sends it, which takes 10 ms.
+ * iii) SensorTask (priority 4)
+ * - Periodic, every 100 ms. Reads the temperature and sends a routine or urgent message.
+ * iv) DisplayTask (priority 3)
+ * - Periodic, every 500 ms. Updates the shown temperature.
+ * v) LoggerTask (priority 2)
+ * - Periodic, every 1 second. Works out the min, max and average temperature.
+ * vi) PrintTask and SummaryTask (priority 1)
+ * - The only tasks that print to Serial, so printing never slows down a timed job.
+ */
 
+/**
+ * Test settings. Only change these between runs.
+ * URGENT_FIRST : 1 = Urgent-first policy, 0 = FIFO policy (Part 3).
+ * BURST_TEST : 1 = send the Routine, Routine, Urgent, Urgent burst at Sensor job 2 (Part 3).
+ * STRESS_TEST : 0 = normal test, 1 = stress test (Part 2.3).
+ * RUN_DURATION_MS : how long the test runs. No new periodic job starts after this time (Part 2.3).
+ */
 #define URGENT_FIRST 1
+#define BURST_TEST 1
+#define STRESS_TEST 0
+#define RUN_DURATION_MS 10000
 #define LOG_MESSAGE 1
 
+/**
+ * Pins on the ESP32-C3 board.
+ * The potentiometer acts as the temperature probe, and the LED and buzzer are the alarm.
+ */
 const int TEMPERATURE_PIN = 3;
 const int LED_PIN = 5;
 const int BUZZER_PIN = 6;
 
+/**
+ * Alarm thresholds.
+ * The alarm turns on above -15'C and turns off again below -17'C.
+ * The gap between them stops the alarm from flickering on and off.
+ */
 const float ALARM_ON_CONDITION = -15.0f;
 const float ALARM_OFF_CONDITION = -17.0f;
-const uint32_t LED_DEADLINE = 50000;
 
+/**
+ * Deadlines, in microseconds. They stay the same in every test.
+ * The urgent deadline is 20 ms (it used to be 50 ms).
+ * Each periodic task must finish before its next period starts.
+ */
+const uint32_t URGENT_DEADLINE_US = 20000;
+const uint32_t SENSOR_DEADLINE_US = 100000;
+const uint32_t DISPLAY_DEADLINE_US = 500000;
+const uint32_t LOGGER_DEADLINE_US = 1000000;
+
+/**
+ * How often each periodic task runs, in milliseconds.
+ * The Logger starts 80 ms after the others, so the Sensor job at 100 ms interrupts it.
+ * The link takes 10 ms to send one message.
+ */
 const uint32_t SENSOR_PERIOD = 100;
 const uint32_t DISPLAY_PERIOD = 500;
 const uint32_t LOGGER_PERIOD = 1000;
 const uint32_t LOGGER_WAIT_FOR_ARRIVAL_JOB = 80;
 const uint32_t LINK_TRANSMISSION_DELAY = 10;
 
-//Estimate how much processing power or CPU time of the diaply and logger task needed
+/**
+ * How long the Display and Logger tasks use the CPU, in microseconds.
+ * The stress test changes only the Display work: 5 ms normally, 300 ms under stress.
+ */
+#if STRESS_TEST
+const uint32_t DISPLAY_WORK_PERIOD = 300000;
+#else
 const uint32_t DISPLAY_WORK_PERIOD = 5000;
+#endif
 const uint32_t LOGGER_WORK_PERIOD = 30000;
 
+/**
+ * Simulated hot room.
+ * When SIMULATE_MODE is true, Sensor jobs 21 to 23 pretend the temperature is -10'C,
+ * so every run triggers the alarm at the same time.
+ */
 const boolean SIMULATE_MODE = true;
 const uint32_t SIMULATE_ALARM_JOB = 21;
 
+/**
+ * The burst happens at Sensor job 2, which is 200 ms into the run.
+ * This time is chosen so it does not overlap with the Display and Logger jobs.
+ */
+const uint32_t BURST_JOB = 2;
+
+/**
+ * The two kinds of message.
+ * ROUTINE is a normal temperature report. URGENT means the room is too warm.
+ */
 enum MessageType : uint8_t {
   ROUTINE = 0,
   URGENT = 1
 };
 
-//Messsage type structure
+/**
+ * One message in the burst.
+ * offsetMs is how many milliseconds after the burst starts the message is sent.
+ */
+struct BurstEvent {
+  uint32_t offsetMs;
+  MessageType type;
+  float temperature;
+};
+
+/**
+ * A message sent from the Sensor, through the Link, to the Alarm.
+ * id : unique number for each message.
+ * jobId : the Sensor job that created it.
+ * type : ROUTINE or URGENT.
+ * clearAlarm : true when the sender says the room is cold again.
+ * temperature : the reading, in 'C.
+ * eventTime : when the message was created.
+ * linkStartTime : when the link started sending it.
+ * linkEndTime : when the link finished sending it.
+ * All times are in microseconds from the start of the run.
+ */
 struct Message {
   uint32_t id;
+  uint32_t jobId;
   MessageType type;
+  bool clearAlarm;
   float temperature;
   uint32_t eventTime;
   uint32_t linkStartTime;
   uint32_t linkEndTime;
-
 };
 
-//RTOS object
+/**
+ * The burst used to compare FIFO and Urgent-first (Part 3).
+ * Routine at 0 ms, Routine at 2 ms, Urgent at 4 ms and Urgent at 6 ms,
+ * so routine messages are already waiting when the urgent ones arrive.
+ */
+const BurstEvent BURST[] = {
+  { 0, ROUTINE, -20.0f },
+  { 2, ROUTINE, -20.0f },
+  { 4, URGENT, -10.0f },
+  { 6, URGENT, -10.0f }
+};
+
+const size_t BURST_COUNT = sizeof(BURST) / sizeof(BURST[0]);
+
+/**
+ * Counters for one periodic task, used in the summary at the end.
+ * completed : how many jobs finished.
+ * late : how many finished after their deadline.
+ * maxStartDelayUs : the longest wait before a job started (Part 2.5).
+ * maxResponseUs : the longest time from release to finish (Part 2.5).
+ */
+struct JobStats {
+  uint32_t completed;
+  uint32_t late;
+  uint32_t maxStartDelayUs;
+  uint32_t maxResponseUs;
+};
+JobStats sensorStats, displayStats, loggerStats;
+
+/**
+ * Message counters for the summary: how many were sent, received, late or dropped,
+ * and the longest response time for urgent and routine messages.
+ * counterMux protects droppedLogLines, because several tasks can add to it.
+ */
+uint32_t urgentSent = 0, urgentReceived = 0, urgentLate = 0, maxUrgentResponseUs = 0;
+uint32_t routineSent = 0, routineReceived = 0, maxRoutineResponseUs = 0;
+uint32_t droppedMessages = 0, droppedLogLines = 0;
+portMUX_TYPE counterMux = portMUX_INITIALIZER_UNLOCKED;
+
+/**
+ * One line of text waiting for PrintTask to print it.
+ */
+struct LogLine {
+  char text[200];
+};
+
+/**
+ * FreeRTOS objects.
+ * FIFOQueue : all messages in arrival order (FIFO policy).
+ * urgentQueue : urgent messages only (Urgent-first policy).
+ * routineQueue : routine messages only (Urgent-first policy).
+ * receiveQueue : messages the link has finished sending, waiting for the Alarm.
+ * logQueue : lines of text waiting for PrintTask.
+ * linkHandle : lets the Sensor wake up the LinkTask.
+ */
 QueueHandle_t FIFOQueue;
-QueueHandle_t urgentQueue; 
+QueueHandle_t urgentQueue;
 QueueHandle_t routineQueue;
 QueueHandle_t receiveQueue;
-SemaphoreHandle_t serialMutex;
+QueueHandle_t logQueue;
 TaskHandle_t linkHandle;
 
-//Inittial Set Up
+/**
+ * Shared values set up at the start.
+ * initialTemperature : the latest temperature reading, shared by all tasks.
+ * iterationPerMiliSeconds : how many empty loops the CPU runs in 1 ms.
+ * systemStartTime : the time the run started, in microseconds.
+ * startingTick : the FreeRTOS tick when the run started.
+ */
 volatile float initialTemperature = -20.0f;
 uint32_t iterationPerMiliSeconds = 1;
 uint32_t systemStartTime;
 TickType_t startingTick;
 
-
-//Print the log message
-void printMessage(const char *format, ...) {
-  char buffer_array[256];
-  va_list args;
-  va_start(args, format);
-  vsnprintf(buffer_array, sizeof(buffer_array), format, args);
-  va_end(args);
-
-  //Hold the new task and wait until one task finish perform printing
-  xSemaphoreTake(serialMutex, portMAX_DELAY);
-  Serial.println(buffer_array);
-  xSemaphoreGive(serialMutex);
-
+/**
+ * The common clock for every task.
+ * Returns the number of microseconds since the run started.
+ */
+static inline uint32_t nowUs() {
+  return micros() - systemStartTime;
 }
 
-//Use the CPU for a set amount of work
+/**
+ * Write a log line and pass it to PrintTask.
+ * It never waits, so a timed job is never slowed down by printing.
+ * If the queue is full, the line is dropped and counted.
+ */
+void printMessage(const char *format, ...) {
+  LogLine line;
+  va_list args;
+  va_start(args, format);
+  vsnprintf(line.text, sizeof(line.text), format, args);
+  va_end(args);
+
+  if (xQueueSend(logQueue, &line, 0) != pdTRUE) {
+    portENTER_CRITICAL(&counterMux);
+    droppedLogLines++;
+    portEXIT_CRITICAL(&counterMux);
+  }
+}
+
+/**
+ * Keep the CPU busy for a set time, in microseconds.
+ * This pretends the task is doing real work, so it uses CPU time.
+ */
 void performCPUWork(uint32_t work) {
   uint32_t num_loop = (uint32_t)((uint64_t)iterationPerMiliSeconds * work / 1000);
 
   for (volatile uint32_t i = 0; i < num_loop; i++) {
-    //Just let the time flow herre. Which act as the CPU performing work done.
+    //Empty loop: it only uses up time.
   }
 }
 
-//Measures how fast the CPU tuns an empty loop
+/**
+ * Measure how fast the CPU runs an empty loop.
+ * performCPUWork() uses this to know how many loops make 1 ms of work.
+ */
 void measureInitialCPUTime() {
   const uint32_t num_loop = 200000;
   uint32_t start_count_time = micros();
@@ -108,18 +265,58 @@ void measureInitialCPUTime() {
   }
   uint32_t end_count_time = micros();
   uint32_t elapse_time = end_count_time - start_count_time;
-  
+
   iterationPerMiliSeconds = (uint64_t) ((uint64_t)num_loop * 1000 / (elapse_time ? elapse_time : 1));
 
 }
 
-//Read and convert the the potentiometer reading (a number from 0 to 4095) into a temperature (from −35'C to −5'C).
+/**
+ * Read the potentiometer and turn it into a temperature.
+ * The reading goes from 0 to 4095, and the temperature from -35'C to -5'C.
+ */
 float readAndConvertTemperature() {
   int input = analogRead(TEMPERATURE_PIN);
   return -35.0f + input * 30.0f / 4095.0f;
 }
 
-//Send the message to the link task
+/**
+ * Record one finished periodic job.
+ * Works out the start delay (start - release) and response time (finish - release),
+ * checks if the job met its deadline, updates the counters, and logs a JOB line.
+ */
+void recordJob(const char *name, JobStats &stats, uint32_t jobId,
+               uint32_t release, uint32_t start, uint32_t finish, uint32_t deadline) {
+  uint32_t startDelay = start - release;
+  uint32_t response = finish - release;
+  bool met = response <= deadline;
+
+  stats.completed++;
+
+  if (!met)  {
+    stats.late++;
+  }
+
+  if (startDelay > stats.maxStartDelayUs) {
+    stats.maxStartDelayUs = startDelay;
+  }
+
+  if (response > stats.maxResponseUs) {
+    stats.maxResponseUs = response;
+  }
+
+  printMessage("JOB,%s,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%lu,%s",
+               name, (unsigned long)jobId,
+               release / 1000.0, start / 1000.0, finish / 1000.0,
+               startDelay / 1000.0, response / 1000.0,
+               (unsigned long)(deadline / 1000), met ? "MET" : "MISS");
+}
+
+/**
+ * Put a message in the right queue and wake up the LinkTask.
+ * Urgent-first: urgent and routine messages go into separate queues.
+ * FIFO: every message goes into one queue.
+ * If the queue is full, the message is dropped and counted.
+ */
 void sendMessageToLink(const Message message) {
 #if URGENT_FIRST
   QueueHandle_t queue = (message.type == URGENT) ? urgentQueue : routineQueue;
@@ -128,68 +325,99 @@ void sendMessageToLink(const Message message) {
   QueueHandle_t queue = FIFOQueue;
 
 #endif
-//xQueueuSend used to put one item into a FreeRTOS queue by coptying the queue into the queue's storage
-//pdTRUE return 1 if the mesaage put into the queue successfully. 
+  //xQueueSend copies the message into the queue. It returns pdTRUE if it worked.
   if (xQueueSend(queue, &message, 0) == pdTRUE) {
+    if (message.type == URGENT) {
+      urgentSent++;
+
+    } else {
+      routineSent++;
+
+    }
+
     xTaskNotifyGive(linkHandle);
 
-  //The queue was full and was not be able to add more message, so print the message that was not added into it
+  //The queue was full, so the message could not be added.
   } else {
-    printMessage("Message with id: %lu was drop due to the queue was full.", message.id);
+    droppedMessages++;
+    printMessage("Message with id: %lu was drop due to the queue was full.", (unsigned long)message.id);
 
   }
 }
 
-//Event-Driven task which switch the LED and buzzer ON/OFF. Logs response time
+/**
+ * AlarmTask (receiver, priority 6).
+ * Waits for a message from the link.
+ * An urgent message turns the LED and buzzer on.
+ * A message with clearAlarm turns them off.
+ * Then it records the response time (finish time minus event time) and logs a MSG line.
+ */
 void AlarmTask(void *) {
-  boolean alarmON = false;
-
   for (;;) {
     Message message;
     xQueueReceive(receiveQueue, &message, portMAX_DELAY);
-    uint32_t processMsgStartTime = micros();
-    boolean switchedOff = false;
+    uint32_t processMsgStartTime = nowUs();
+    const char *action = "-";
 
-    //When the arrived message was a crititcal event
+    //The room is too warm, so turn the alarm on.
     if (message.type == URGENT) {
       digitalWrite(LED_PIN, HIGH);
       tone(BUZZER_PIN, 1000);
-      alarmON = true;
+      action = "ALARM_ON";
 
-    //When the arrived message was to switch off the LED and Buzzre
-    } else if (alarmON && message.temperature < ALARM_OFF_CONDITION) {
+    //The sender says the room is cold again, so switch off the LED and buzzer
+    } else if (message.clearAlarm) {
       digitalWrite(LED_PIN, LOW);
       noTone(BUZZER_PIN);
-      alarmON = false;
-      switchedOff = true;
+      action = "ALARM_OFF";
 
     }
 
-    uint32_t processMsgFinishTime = micros();
+    uint32_t processMsgFinishTime = nowUs();
     uint32_t response_time = processMsgFinishTime - message.eventTime;
 
-    //Print the switch off statement after the completion time.
-    if (switchedOff) {
-      printMessage("The message with id : %lu has cuase the LED and buzzer to switch off.", message.id);
-    }
-
-    //Fianlly we log the response tiem of the task (Completion Time - Release Tiem)
+    //Log the response time: finish time minus event time.
     if (message.type == URGENT) {
-      printMessage("ALARM ON with message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, completion time = %lu, and response time = %.2f ms and it %s the deadline (50 ms).",
-                    message.id, message.eventTime, message.linkStartTime,
-                    message.linkEndTime, processMsgStartTime, processMsgFinishTime, 
-                    response_time /1000.0, response_time <= LED_DEADLINE ? "MET" : "MISS");
+      bool met = response_time <= URGENT_DEADLINE_US;
+      urgentReceived++;
+      if (!met) {
+        urgentLate++;
+      }
+      
+      if (response_time > maxUrgentResponseUs) {
+        maxUrgentResponseUs = response_time;
+      }
+
+      printMessage("MSG,%lu,URGENT,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%lu,%s,%s",
+                   (unsigned long)message.id, (unsigned long)message.jobId,
+                   message.eventTime / 1000.0, message.linkStartTime / 1000.0, message.linkEndTime / 1000.0,
+                   processMsgStartTime / 1000.0, processMsgFinishTime / 1000.0, response_time / 1000.0,
+                   (unsigned long)(URGENT_DEADLINE_US / 1000), met ? "MET" : "MISS", action);
 
     } else {
-      printMessage("ALARM receive a routine message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, compeltion time = %lu, and the response time = %.2f ms.", 
-                    message.id, message.eventTime, message.linkStartTime, message.linkEndTime,
-                    processMsgStartTime, processMsgFinishTime, response_time / 1000.0);
+      routineReceived++;
+
+      if (response_time > maxRoutineResponseUs) {
+        maxRoutineResponseUs = response_time;
+      }
+
+      printMessage("MSG,%lu,ROUTINE,%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,-,-,%s",
+                   (unsigned long)message.id, (unsigned long)message.jobId,
+                   message.eventTime / 1000.0, message.linkStartTime / 1000.0, message.linkEndTime / 1000.0,
+                   processMsgStartTime / 1000.0, processMsgFinishTime / 1000.0, response_time / 1000.0,
+                   action);
 
     }
   }
 }
 
-//Event-Driven task which picks the next messages with 10 ms transmission
+/**
+ * LinkTask (communication link, priority 5).
+ * Wakes up when a message is waiting and picks the next one:
+ * Urgent-first checks the urgent queue first, FIFO takes the oldest message.
+ * It takes 10 ms to send the message, then passes it to the AlarmTask.
+ * Only one message is sent at a time.
+ */
 void LinkTask(void *) {
   for (;;) {
     ulTaskNotifyTake(pdFALSE, portMAX_DELAY);
@@ -207,7 +435,7 @@ void LinkTask(void *) {
 
     }
 
-#else 
+#else
     getMessageFromQueue = (xQueueReceive(FIFOQueue, &currentMessage, 0) == pdTRUE);
 
 #endif
@@ -215,48 +443,94 @@ void LinkTask(void *) {
       continue;
     }
 
-    currentMessage.linkStartTime = micros();
-    //10 ms transmission
-    vTaskDelay(pdMS_TO_TICKS(LINK_TRANSMISSION_DELAY) - 1);
+    currentMessage.linkStartTime = nowUs();
+    //10 ms transmission: sleep for most of it, then wait out the last part exactly.
+    TickType_t ticks = pdMS_TO_TICKS(LINK_TRANSMISSION_DELAY);
+    if (ticks > 1) {
+      vTaskDelay((ticks) - 1);
+    }
 
-    while (micros() - currentMessage.linkStartTime < LINK_TRANSMISSION_DELAY * 1000) {
+    while (nowUs() - currentMessage.linkStartTime < LINK_TRANSMISSION_DELAY * 1000) {
 
     }
 
-    currentMessage.linkEndTime = micros();
+    currentMessage.linkEndTime = nowUs();
     xQueueSend(receiveQueue, &currentMessage, portMAX_DELAY);
   }
 }
 
-//Periodic task that reads the temperature or sent Urgent message every 100 ms.
+/**
+ * SensorTask (sender, priority 4, every 100 ms).
+ * Reads the temperature and sends one message to the link.
+ * The first reading above -15'C sends an URGENT message.
+ * When the room is below -17'C again, it sends a message that clears the alarm.
+ * At Sensor job 2 it sends the test burst instead (when BURST_TEST is 1).
+ */
 void SensorTask(void *) {
   TickType_t lastReleaseTick = startingTick;
-  uint32_t jobNumber = 0;
   uint32_t messageId = 0;
   boolean isUrgentAlarmSend = false;
 
-  for (;;) {
-    uint32_t release_time = systemStartTime + jobNumber * SENSOR_PERIOD * 1000;
-    uint32_t start_time = micros();
+  for (uint32_t jobNumber = 0; ; jobNumber++) {
+    uint32_t release_time = jobNumber * SENSOR_PERIOD * 1000;
 
+    if (release_time >= RUN_DURATION_MS * 1000UL) {
+      break;
+    }
+
+    uint32_t start_time = nowUs();
+
+#if BURST_TEST
+    if (jobNumber == BURST_JOB) {
+      //The offsets are measured from this job's release
+      TickType_t burstTick = lastReleaseTick;
+      uint32_t prevOffsetMs = 0;
+
+      for (size_t i = 0; i < BURST_COUNT; i++) {
+        uint32_t deltaMs = BURST[i].offsetMs - prevOffsetMs;
+
+        if (deltaMs > 0) {
+          vTaskDelayUntil(&burstTick, pdMS_TO_TICKS(deltaMs));
+        }
+        prevOffsetMs = BURST[i].offsetMs;
+
+        //Build the burst message directly, without checking the temperature.
+        Message burstMsg = {};
+        burstMsg.id = ++messageId;
+        burstMsg.jobId = jobNumber;
+        burstMsg.type = BURST[i].type;
+        burstMsg.temperature = BURST[i].temperature;
+
+        if (burstMsg.type == URGENT) {
+          //The next cold reading switches the alarm off again
+          isUrgentAlarmSend = true;
+        }
+
+        initialTemperature = burstMsg.temperature;
+        burstMsg.eventTime = nowUs();
+        sendMessageToLink(burstMsg);
+      }
+
+      recordJob("SENSOR", sensorStats, jobNumber, release_time, start_time, nowUs(), SENSOR_DEADLINE_US);
+      vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(SENSOR_PERIOD));
+      continue;
+    }
+#endif
+    //Normal Temperature Reading
     float currentTemperature = readAndConvertTemperature();
-    uint32_t jobReleaseTime = jobNumber * SENSOR_PERIOD;
 
-    //The high priority job will preempts the low priority task, 
-    //The sensor may take some time to read, link task take 10 ms transmission 
-    //and alarm task might need some time to turn on the LED and buzzer,
-    // we save some time to prevent the overlapping in the CPU.
+    //Simulated hot room: jobs 21 to 23 pretend the temperature is -10'C.
     if (SIMULATE_MODE && jobNumber >= SIMULATE_ALARM_JOB && jobNumber < SIMULATE_ALARM_JOB + 3) {
       currentTemperature = -10.0f;
 
-    } 
+    }
 
     initialTemperature = currentTemperature;
 
     Message currentMessage = {};
     currentMessage.id = ++messageId;
+    currentMessage.jobId = jobNumber;
     currentMessage.temperature = currentTemperature;
-    currentMessage.eventTime = micros();
 
     if (!isUrgentAlarmSend && currentTemperature > ALARM_ON_CONDITION) {
       isUrgentAlarmSend = true;
@@ -265,62 +539,79 @@ void SensorTask(void *) {
     } else {
       if (isUrgentAlarmSend && currentTemperature < ALARM_OFF_CONDITION) {
         isUrgentAlarmSend = false;
+        currentMessage.clearAlarm = true;
+
       }
 
       currentMessage.type = ROUTINE;
     }
 
+    currentMessage.eventTime = nowUs();
     sendMessageToLink(currentMessage);
 
-    uint32_t completion_time = micros();
-
-    printMessage("Sensor receive a job with id = %lu, Release time = %lu, Start Time = %lu, Completion Time = %lu , temperature of %.1f and is currently %s", 
-                  jobNumber, release_time, start_time, completion_time, currentTemperature, 
-                  currentMessage.type == URGENT ? "URGENT" : "ROUTINE");
-    
-    jobNumber++;
+    recordJob("SENSOR", sensorStats, jobNumber, release_time, start_time, nowUs(), SENSOR_DEADLINE_US);
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(SENSOR_PERIOD));
 
   }
+  vTaskDelete(NULL);
 }
 
-//Periodic task that updates the remperature record every 500 ms.
+/**
+ * DisplayTask (priority 3, every 500 ms).
+ * Pretends to update a display by using the CPU for DISPLAY_WORK_PERIOD,
+ * then shows the latest temperature.
+ * This is the task the stress test makes heavier.
+ */
 void DisplayTask(void *) {
   TickType_t lastReleaseTick = startingTick;
-  uint32_t jobNumber = 0;
 
-  for (;;) {
-    uint32_t release_time = systemStartTime + jobNumber * DISPLAY_PERIOD * 1000;
-    uint32_t start_time = micros();
+  for (uint32_t jobNumber = 0; ; jobNumber++) {
+    uint32_t release_time = jobNumber * DISPLAY_PERIOD * 1000;
+
+    if (release_time >= RUN_DURATION_MS * 1000UL) {
+      //We end of the run
+      break;
+    }
+
+    uint32_t start_time = nowUs();
+
     performCPUWork(DISPLAY_WORK_PERIOD);
     float currentTemperature = initialTemperature;
-    uint32_t completion_time = micros();
+    uint32_t completion_time = nowUs();
 
-    printMessage("Display task receive a message with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu, and the current temperature is %.1f.",
-                  jobNumber, release_time, start_time, completion_time, currentTemperature);
-    
-    jobNumber++;
+    recordJob("DISPLAY", displayStats, jobNumber, release_time, start_time, completion_time, DISPLAY_DEADLINE_US);
+    printMessage("DISPLAY,%lu,temp=%.1f", (unsigned long)jobNumber, currentTemperature);
+
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(DISPLAY_PERIOD));
 
   }
+  vTaskDelete(NULL);
 }
 
-//Periodic task taht calculate the statistic and the status report every 1 seconds.
+/**
+ * LoggerTask (priority 2, every 1 second, starting at 80 ms).
+ * Works out the minimum, maximum and average temperature, using 30 ms of CPU time.
+ * It starts at 80 ms so the Sensor job at 100 ms interrupts it (shows preemption).
+ */
 void LoggerTask(void *) {
   TickType_t lastReleaseTick = startingTick;
-  //Wait for every 80 ms for the next task comming
+  //The first job starts 80 ms after the run starts.
   vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(LOGGER_WAIT_FOR_ARRIVAL_JOB));
-  
-  //Calucalte the statistic of the temperature
-  uint32_t jobNumber = 0;
+
+  //Temperature statistics.
   float minTemperature = 1000;
   float maxTemperature = -1000;
   float sumOfAllTemperature = 0;
   float averageTemperature = 0;
 
-  for (;;) {
-    uint32_t release_time = systemStartTime + (LOGGER_WAIT_FOR_ARRIVAL_JOB + jobNumber * LOGGER_PERIOD) * 1000;
-    uint32_t start_time = micros();
+  for (uint32_t jobNumber = 0; ; jobNumber++) {
+    uint32_t release_time = (LOGGER_WAIT_FOR_ARRIVAL_JOB + jobNumber * LOGGER_PERIOD) * 1000;
+    
+    if (release_time >= RUN_DURATION_MS * 1000UL) {
+      break;
+
+    }
+    uint32_t start_time = nowUs();
 
     float currentTemperature = initialTemperature;
 
@@ -338,47 +629,117 @@ void LoggerTask(void *) {
     averageTemperature = sumOfAllTemperature / (jobNumber + 1);
 
     performCPUWork(LOGGER_WORK_PERIOD);
-    uint32_t completion_time = micros();
+    uint32_t completion_time = nowUs();
 
-    printMessage("LOGGER receive a job with id = %lu, Release Time = %lu, Start Time = %lu, Completion Time = %lu.",
-                  jobNumber, release_time, start_time, completion_time);
-    
-    printMessage("The new value for the minimum temperature is %.1f, maximum temperature is %.1f, and the average temperature is %.1f.",
-                  minTemperature, maxTemperature, averageTemperature);
-    
-    jobNumber += 1;
+    recordJob("LOGGER", loggerStats, jobNumber, release_time, start_time, completion_time, LOGGER_DEADLINE_US);
+    printMessage("STATS,%lu,min=%.1f,max=%.1f,avg=%.1f",
+                 (unsigned long)jobNumber, minTemperature, maxTemperature, averageTemperature);
+
     vTaskDelayUntil(&lastReleaseTick, pdMS_TO_TICKS(LOGGER_PERIOD));
+
+  }
+  vTaskDelete(NULL);
+}
+
+/**
+ * PrintTask (priority 1).
+ * The only task that prints to Serial during the run.
+ * It has the lowest priority, so printing only happens when the CPU is free.
+ */
+void PrintTask(void *) {
+  LogLine line;
+  for (;;) {
+    xQueueReceive(logQueue, &line, portMAX_DELAY);
+    Serial.println(line.text);
   }
 }
 
+/**
+ * Print one summary row for a periodic task.
+ * Shows how many jobs were released, completed, late and unfinished.
+ * A job still unfinished at its deadline counts as a miss.
+ */
+void printSummaryRow(const char *name, const JobStats &stats, uint32_t offsetMs, uint32_t periodMs) {
+  uint32_t released = (RUN_DURATION_MS - offsetMs + periodMs - 1) / periodMs;
+  //still unfinished at its deadline -> a miss
+  uint32_t unfinished = released - stats.completed;
 
+  printMessage("SUMMARY,%s,released=%lu,completed=%lu,late=%lu,unfinished=%lu,misses=%lu,max_start_delay_ms=%.3f,max_response_ms=%.3f",
+               name, (unsigned long)released, (unsigned long)stats.completed,
+               (unsigned long)stats.late, (unsigned long)unfinished,
+               (unsigned long)(stats.late + unfinished),
+               stats.maxStartDelayUs / 1000.0, stats.maxResponseUs / 1000.0);
+}
+
+/**
+ * SummaryTask (priority 1).
+ * Wakes up once, after every deadline in the run has passed (about 11.1 s),
+ * and prints the test settings and the results for every task and message type.
+ */
+void SummaryTask(void *) {
+  TickType_t wakeTick = startingTick;
+  //The last deadline is the last Logger job: released before RUN_DURATION_MS, deadline 1000 ms later.
+  vTaskDelayUntil(&wakeTick, pdMS_TO_TICKS(RUN_DURATION_MS + LOGGER_DEADLINE_US / 1000 + 100));
+
+  printMessage("=== SUMMARY === policy=%s, burst=%d, stress=%d, display_work_ms=%lu, run_ms=%lu, tick_hz=%lu, 1 tick = %.3f ms",
+               URGENT_FIRST ? "URGENT_FIRST" : "FIFO", BURST_TEST, STRESS_TEST,
+               (unsigned long)(DISPLAY_WORK_PERIOD / 1000), (unsigned long)RUN_DURATION_MS,
+               (unsigned long)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ);
+  printSummaryRow("SENSOR", sensorStats, 0, SENSOR_PERIOD);
+  printSummaryRow("DISPLAY", displayStats, 0, DISPLAY_PERIOD);
+  printSummaryRow("LOGGER", loggerStats, LOGGER_WAIT_FOR_ARRIVAL_JOB, LOGGER_PERIOD);
+
+  uint32_t urgentNever = urgentSent - urgentReceived;
+
+  printMessage("SUMMARY,URGENT,sent=%lu,received=%lu,late=%lu,never_received=%lu,misses=%lu,max_response_ms=%.3f,deadline_ms=%lu",
+               (unsigned long)urgentSent, (unsigned long)urgentReceived, (unsigned long)urgentLate,
+               (unsigned long)urgentNever, (unsigned long)(urgentLate + urgentNever),
+               maxUrgentResponseUs / 1000.0, (unsigned long)(URGENT_DEADLINE_US / 1000));
+  printMessage("SUMMARY,ROUTINE,sent=%lu,received=%lu,max_response_ms=%.3f",
+               (unsigned long)routineSent, (unsigned long)routineReceived, maxRoutineResponseUs / 1000.0);
+  printMessage("SUMMARY,DROPPED,messages=%lu,log_lines=%lu", (unsigned long)droppedMessages, (unsigned long)droppedLogLines);
+  printMessage("=== END ===");
+
+  vTaskDelete(NULL);
+}
+
+/**
+ * Runs once at power-on.
+ * Sets up the pins, queues and CPU timing, prints the test settings,
+ * starts the clock on a tick edge, and then creates all the tasks.
+ */
 void setup() {
-  //To set the null at highest priority first so that no other task can start before everything is ready.
-  vTaskPrioritySet(NULL, 6);
+  //Run setup at the highest priority, so no task starts before everything is ready.
+  vTaskPrioritySet(NULL, 7);
 
   Serial.begin(115200);
   delay(200);
   pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
   analogReadResolution(12);
+  //creates Arduino's tone task now, so the first alarm doesn't pay for it
+  noTone(BUZZER_PIN);
 
-  //Create a serical lock or a mutex. A mutex is a lock that lets only one task 
-  //use a shared resource at a time.
-  serialMutex = xSemaphoreCreateMutex();
   FIFOQueue = xQueueCreate(20, sizeof(Message));
   urgentQueue = xQueueCreate(20, sizeof(Message));
   routineQueue = xQueueCreate(20, sizeof(Message));
   receiveQueue = xQueueCreate(20, sizeof(Message));
+  logQueue = xQueueCreate(64, sizeof(LogLine));
 
   measureInitialCPUTime();
 
-  Serial.printf("Program START with tick rate of % lu Hz, which is one tick for every %.3f ms, policy = %s, %lu of iteration per milliseconds, deadline = %lu.\n",
-                configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ, 
-                URGENT_FIRST ? "URGENT FIRST" : "FIFO",
-                iterationPerMiliSeconds, LED_DEADLINE);
+  Serial.printf("Program START with tick rate of %lu Hz, which is one tick for every %.3f ms, policy = %s, burst = %d, stress = %d, run = %lu ms, %lu of iteration per milliseconds, urgent deadline = %lu ms.\n",
+                (unsigned long)configTICK_RATE_HZ, 1000.0 / configTICK_RATE_HZ,
+                URGENT_FIRST ? "URGENT FIRST" : "FIFO", BURST_TEST, STRESS_TEST,
+                (unsigned long)RUN_DURATION_MS, (unsigned long)iterationPerMiliSeconds,
+                (unsigned long)(URGENT_DEADLINE_US / 1000));
+  Serial.println("JOB,task,job_id,release_ms,start_ms,finish_ms,start_delay_ms,response_ms,deadline_ms,result");
+  Serial.println("MSG,msg_id,class,job_id,event_ms,link_start_ms,link_end_ms,rx_start_ms,rx_finish_ms,response_ms,deadline_ms,result,action");
+  Serial.flush();
 
   TickType_t currentTick = xTaskGetTickCount();
 
-  //Wait unitl the current tick haas change
+  //Wait until the next tick starts, so every task starts on a clean tick edge.
   while (currentTick == xTaskGetTickCount()) {
 
   }
@@ -386,16 +747,22 @@ void setup() {
   startingTick = xTaskGetTickCount();
   systemStartTime = micros();
 
-  xTaskCreate(AlarmTask, "AlarmTask", 4096, NULL, 5, NULL);
-  xTaskCreate(LinkTask, "LinkTask", 4096, NULL, 4, &linkHandle);
-  xTaskCreate(SensorTask, "SensorTask", 4096, NULL, 3, NULL);
-  xTaskCreate(DisplayTask, "DisplayTask", 4096, NULL, 2, NULL);
-  xTaskCreate(LoggerTask, "LoggerTask", 4096, NULL, 1, NULL);
+  xTaskCreate(AlarmTask, "AlarmTask", 4096, NULL, 6, NULL);
+  xTaskCreate(LinkTask, "LinkTask", 4096, NULL, 5, &linkHandle);
+  xTaskCreate(SensorTask, "SensorTask", 4096, NULL, 4, NULL);
+  xTaskCreate(DisplayTask, "DisplayTask", 4096, NULL, 3, NULL);
+  xTaskCreate(LoggerTask, "LoggerTask", 4096, NULL, 2, NULL);
+  xTaskCreate(PrintTask, "PrintTask", 4096, NULL, 1, NULL);
+  xTaskCreate(SummaryTask, "SummaryTask", 4096, NULL, 1, NULL);
 
   vTaskDelete(NULL);
 
 }
 
+/**
+ * Never runs, because setup() deletes the Arduino loop task.
+ * All the work is done by the FreeRTOS tasks above.
+ */
 void loop() {
-  //delay(10);
+
 }
