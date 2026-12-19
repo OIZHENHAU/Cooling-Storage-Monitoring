@@ -83,3 +83,45 @@ The simulation is deterministic: repeating a run with the same switches gives th
 | LoggerTask (1000 ms) | 10 | 36.896 ms | 276.073 ms | 0 / 0 |
 | Urgent alarm (50 ms) | 1 | 11.288 ms | 11.280 ms | 0 / 0 |
 | Routine messages | 99 | 10.562 ms | 10.558 ms | – |
+
+## Part 3: FIFO vs Urgent-first
+
+### Test runs
+Only `URGENT_FIRST` changes between the two runs. Everything else is the repository default: `BURST_TEST 1`, `STRESS_TEST 0`, `RUN_DURATION_MS 10000`, 10 ms link transmission, urgent deadline 50 ms.
+
+| Run | `URGENT_FIRST` | `BURST_TEST` | `STRESS_TEST` | Raw log |
+|---|---|---|---|---|
+| FIFO | 0 | 1 | 0 | [logs/part3_fifo.txt](logs/part3_fifo.txt) |
+| Urgent-first | 1 | 1 | 0 | [logs/part3_urgentfirst.txt](logs/part3_urgentfirst.txt) |
+
+Repeat each run with the steps in [How to repeat a run](#how-to-repeat-a-run). Set `URGENT_FIRST` back to 1 afterwards.
+
+### Workload
+The burst is sent by SensorTask job 2 (t = 200 ms), when no DisplayTask or LoggerTask job is running. When the link finishes message 3, messages 4 (routine), 5 and 6 (urgent) are all waiting.
+
+| Message ID | Offset | Type | Temperature |
+|---|---|---|---|
+| 3 | 0 ms | ROUTINE | −20.0 °C |
+| 4 | 2 ms | ROUTINE | −20.0 °C |
+| 5 | 4 ms | URGENT | −10.0 °C |
+| 6 | 6 ms | URGENT | −10.0 °C |
+
+### Reading the log
+- The burst is in lines 20–31 of each log: `Sensor BURST msg` lines give the event times, and the `ALARM` lines, in delivery order, give the link times and the end-to-end response time (AlarmTask completion − sender event time).
+- `The message with id : N has cuase the LED and buzzer to switch off` shows which message reset the alarm.
+- The `Urgent messages` line in the summary gives the urgent deadline misses. It also counts the simulated alarm at Sensor job 21 (message 25).
+
+### Results
+
+| Message | Type | FIFO response | Urgent-first response |
+|---|---|---|---|
+| 3 | ROUTINE | 10.131 ms | 10.138 ms |
+| 4 | ROUTINE | 20.067 ms | 45.497 ms |
+| 5 | URGENT | 30.917 ms (MET) | 19.235 ms (MET) |
+| 6 | URGENT | 41.024 ms (MET) | 29.257 ms (MET) |
+| Delivery order | | 3, 4, 5, 6 | 3, 5, 6, 4 |
+| Urgent deadline misses | | 0 | 0 |
+
+Under Urgent-first, the late routine message 4 (−20 °C) switches the alarm off after the urgent messages. Under FIFO, the next sensor reading (message 7) switches it off.
+
+`logs/part3_fifo_simoncode.txt` and `logs/part3_urgentfirst_simoncode.txt` are the same two runs on the earlier code (commit `2187888`), which printed shorter log lines. The delivery order is the same; the response times are 1–3 ms lower.
