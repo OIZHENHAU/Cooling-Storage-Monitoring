@@ -74,8 +74,8 @@ For example, for **Part 2, stress**, the three lines should read:
 3. **Build:** click the tick button in the blue bar at the bottom of VS Code. Wait until the terminal says `[SUCCESS]`.
 4. **Run:** Open the `diagram.json` and press the green **>** button.
 5. **Do not touch the knob** or the potentiometer in the simulation. Its starting position reads -35 °C, which every test expects.
-6. **Wait about 12 seconds.** The program runs for 10 seconds, then prints a summary. It is finished when you see `=== END ===` at the end of the message.
-7. **Save the output:** in the Serial Monitor, select everything from the line starting `Program START` down to `=== END ===`. Copy it, paste it into a new text file, and save it in the `logs` folder with the name from the table.
+6. **Wait about 12 seconds.** The program runs for 10 seconds, then prints a summary. It is finished when you see `===== END OF RUN =====` at the end of the message.
+7. **Save the output:** in the Serial Monitor, select everything from the line starting `Program START` down to `===== END OF RUN =====`. Copy it, paste it into a new text file, and save it in the `logs` folder with the name from the table.
 8. Stop the simulation, then move on to the next test.
 
 
