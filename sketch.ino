@@ -420,7 +420,7 @@ void AlarmTask(void *) {
 
       }
 
-      printMessage("ALARM receive a routine message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, compeltion time = %lu, queue wait = %.3f ms, start delay = %.3f ms, and the response time = %.3f ms.",
+      printMessage("ALARM receive a routine message id = %lu with event time = %lu, link start time = %lu, link end time = %lu, start time = %lu, completion time = %lu, queue wait = %.3f ms, start delay = %.3f ms, and the response time = %.3f ms.",
                    (unsigned long)message.id, (unsigned long)message.eventTime,
                    (unsigned long)message.linkStartTime, (unsigned long)message.linkEndTime,
                    (unsigned long)processMsgStartTime, (unsigned long)processMsgFinishTime,
@@ -790,7 +790,7 @@ void setup() {
   urgentQueue = xQueueCreate(20, sizeof(Message));
   routineQueue = xQueueCreate(20, sizeof(Message));
   receiveQueue = xQueueCreate(20, sizeof(Message));
-  logQueue = xQueueCreate(64, sizeof(LogLine));
+  logQueue = xQueueCreate(160, sizeof(LogLine));
 
   measureInitialCPUTime();
 
