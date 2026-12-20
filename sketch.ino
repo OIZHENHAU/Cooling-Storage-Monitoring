@@ -30,7 +30,7 @@
  * RUN_DURATION_MS : How long the test runs. No new periodic job starts after this time (Part 2.3).
  */
 #define URGENT_FIRST 1
-#define BURST_TEST 0
+#define BURST_TEST 1
 #define STRESS_TEST 0
 #define RUN_DURATION_MS 10000
 #define LOG_MESSAGE 1
