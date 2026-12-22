@@ -111,3 +111,10 @@ You do not need to change these. They are listed so anyone can check that all fo
 - Sending one message takes **10 ms**.
 - The temperature is read every **100 ms**. The display updates every **500 ms**. The statistics update every **1000 ms**, starting at 80 ms.
 - The system clock ticks **1000 times a second**, where 1 tick = 1 ms.
+
+
+## Submitted version
+The submitted version is the tag `v1.0-submission` on the `main` branch:
+https://github.com/OIZHENHAU/Cooling-Storage-Monitoring/tree/v1.0-submission
+
+Wokwi project: https://wokwi.com/projects/482079018094599169
