@@ -33,7 +33,7 @@ WIF3008 Project: https://wokwi.com/projects/482079018094599169
 - `wokwi.toml`: tells Wokwi where to find the built program.
 
 ### Run without installing anything
-Open the Wokwi project at https://wokwi.com/projects/482079018094599169, paste in `sketch.ino`, and press the green button **>**.
+Open the Wokwi project at https://wokwi.com/projects/482079018094599169, and press the green button **>**. It already has the final version of the code and the circuit.
 
 ### Test inputs
 
